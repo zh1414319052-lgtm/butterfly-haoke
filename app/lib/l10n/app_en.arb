@@ -1836,5 +1836,143 @@
   "haokeTools": "Haoke Tools",
   "haokeToolsSubtitle": "Visit haoke.org for community-optimized builds and updates",
   "haokeCommunityBuild": "Community-enhanced build based on Linwood Butterfly (AGPL-3.0)",
-  "openLinkFailed": "Could not open link"
+  "openLinkFailed": "Could not open link",
+  "alignAndDistribute": "Align & Distribute",
+  "alignBottom": "Align bottom",
+  "alignCenterHorizontal": "Align horizontal center",
+  "alignCenterVertical": "Align vertical center",
+  "alignLeft": "Align left",
+  "alignRight": "Align right",
+  "alignTop": "Align top",
+  "appendNextPageFrame": "Append next page frame",
+  "clearFillColor": "No fill (transparent)",
+  "copiedSelectionImage": "Selection image copied to clipboard",
+  "copySelectionPngTransparent": "Copy PNG (transparent)",
+  "copySelectionPngWithBg": "Copy PNG (with background)",
+  "distributeHorizontal": "Distribute horizontally",
+  "distributeVertical": "Distribute vertically",
+  "edgePalmGuard": "Edge palm & touch guard",
+  "edgePalmGuardDescription": "Ignore accidental single-finger touches along the left and right screen edges on mobile",
+  "evaluateMath": "Evaluate math expression (=)",
+  "exportPagedPdf": "Export Paged PDF ({count})",
+  "@exportPagedPdf": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "fillColorTooltip": "Fill color (tap to pick, long press to clear)",
+  "generatePageFrames": "Generate page frames",
+  "immersiveHideStatusBar": "Immersive hide status bar",
+  "immersiveHideStatusBarDescription": "Automatically hide Android status and navigation bars when hiding the editor UI",
+  "insertFormula": "Insert formula",
+  "insertReferenceSnapshot": "Insert reference page into canvas",
+  "jumpToPage": "Jump to page",
+  "jumpToPageAction": "Jump",
+  "jumpToPageHint": "Page number (1 - {count})",
+  "@jumpToPageHint": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "latexFormulaInput": "LaTeX formula",
+  "latexGroupCalculus": "Calculus",
+  "latexGroupCommon": "Common",
+  "latexGroupGreek": "Greek",
+  "latexGroupMatrix": "Matrix",
+  "latexGroupRelations": "Relations",
+  "latexPreviewHint": "Tap snippets below or type LaTeX to preview",
+  "localBackupRestore": "Local ZIP Backup & Restore",
+  "matchMaxHeight": "Match tallest height",
+  "matchMaxWidth": "Match widest width",
+  "mathEvalNoExpression": "No valid math expression found at cursor or selection",
+  "pagedPdfExport": "Paged PDF (by areas)",
+  "paperGridPattern": "Background ruling / grid",
+  "paperGuides": "Paper page guides",
+  "paperGuidesCreated": "Created {count} paper page frame(s)",
+  "@paperGuidesCreated": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "paperGuidesDescription": "Create aligned standard paper areas on the infinite canvas for clean writing and paginated PDF export.",
+  "paperGuidesNoAreas": "Create paper page frames first before exporting paged PDF",
+  "paperLandscape": "Landscape",
+  "paperLineSpacing": "Spacing",
+  "paperPageCount": "Page frames",
+  "paperPatternKeep": "Keep current",
+  "paperPortrait": "Portrait",
+  "paperPreset": "Paper size",
+  "quickBrushSaved": "Saved current brush to slot {slot}",
+  "@quickBrushSaved": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "quickBrushTooltip": "Quick brush {slot} (tap to switch, long press to save)",
+  "@quickBrushTooltip": {
+    "placeholders": {
+      "slot": {
+        "type": "int"
+      }
+    }
+  },
+  "quickLatexPalette": "Quick LaTeX palette",
+  "restoreLocalBackup": "Restore local ZIP backup",
+  "restoreLocalBackupDescription": "Import notes, packs, and templates from a local ZIP backup archive.",
+  "restoreLocalBackupSuccess": "Restored {documents} notes, {packs} packs, {templates} templates",
+  "@restoreLocalBackupSuccess": {
+    "placeholders": {
+      "documents": {
+        "type": "int"
+      },
+      "packs": {
+        "type": "int"
+      },
+      "templates": {
+        "type": "int"
+      }
+    }
+  },
+  "restoreNow": "Restore now",
+  "restoreOverwriteExisting": "Overwrite existing files",
+  "restoreOverwriteExistingHint": "When off, conflicting notes are saved with a new name",
+  "selectionImage": "Selection image",
+  "shareSelectionImage": "Share selection image",
+  "shareSelectionPngTransparent": "Share / Export PNG (transparent)",
+  "shareSelectionPngWithBg": "Share / Export PNG (with background)",
+  "sortOrderDefault": "Document order",
+  "sortOrderNameAsc": "Name (A → Z)",
+  "sortOrderNameDesc": "Name (Z → A)",
+  "sortPages": "Sort pages",
+  "spacerCollapseMode": "Collapse space",
+  "spacerExpandMode": "Insert space",
+  "splitReferenceInserted": "Inserted reference snapshot onto canvas",
+  "splitReferenceView": "Split reference view",
+  "voiceNoteAndroidOnly": "Offline voice notes are currently supported on Android devices.",
+  "voiceNoteDefaultTitle": "Voice Note {index}",
+  "@voiceNoteDefaultTitle": {
+    "placeholders": {
+      "index": {
+        "type": "int"
+      }
+    }
+  },
+  "voiceNoteJumpToAnchor": "Jump to anchored position",
+  "voiceNoteMissingAudio": "Audio clip is missing from this document",
+  "voiceNotePermissionDenied": "Microphone permission denied. Please allow microphone access in system settings.",
+  "voiceNoteRecording": "Recording",
+  "voiceNoteSaved": "Voice note saved inside document",
+  "voiceNoteStartRecord": "Record voice note at current view",
+  "voiceNoteStopPlayback": "Stop playback",
+  "voiceNotes": "Voice notes",
+  "voiceNotesDescription": "Record offline voice annotations anchored to the current canvas position and saved inside the .bfly file.",
+  "voiceNotesEmpty": "No voice notes yet"
 }

@@ -371,6 +371,29 @@ final _touchSettingsPage = SettingsLeapPage<ButterflySettings>(
           write: (context, value) =>
               context.read<SettingsCubit>().changeRotateOnGesture(value),
         ),
+        SettingsLeapCustomSetting(
+          id: 'edgePalmGuard',
+          displayName: (context) => AppLocalizations.of(context).edgePalmGuard,
+          enabled: (context, state) =>
+              !kIsWeb &&
+              (defaultTargetPlatform == TargetPlatform.android ||
+                  defaultTargetPlatform == TargetPlatform.iOS),
+          builder: (context, state) {
+            ImmersiveModeSettings.ensureLoaded();
+            return ValueListenableBuilder<bool>(
+              valueListenable: ImmersiveModeSettings.edgePalmGuard,
+              builder: (context, enabled, _) => SwitchListTile(
+                secondary: const PhosphorIcon(PhosphorIconsLight.handPalm),
+                title: Text(AppLocalizations.of(context).edgePalmGuard),
+                subtitle: Text(
+                  AppLocalizations.of(context).edgePalmGuardDescription,
+                ),
+                value: enabled,
+                onChanged: ImmersiveModeSettings.setEdgePalmGuard,
+              ),
+            );
+          },
+        ),
         SettingsLeapSliderSetting(
           id: 'touchRotationDeadzone',
           displayName: (context) =>

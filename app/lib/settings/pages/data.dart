@@ -65,6 +65,12 @@ final _dataSettingsPage = SettingsLeapPage<ButterflySettings>(
           icon: PhosphorIconsLight.export,
           onTap: exportData,
         ),
+        SettingsLeapActionSetting(
+          displayName: (context) =>
+              AppLocalizations.of(context).restoreLocalBackup,
+          icon: PhosphorIconsLight.archive,
+          onTap: restoreDataFromZip,
+        ),
       ],
     ),
     'settings': SettingsLeapSection(

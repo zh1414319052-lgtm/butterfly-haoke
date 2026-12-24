@@ -502,8 +502,21 @@ class PenHandler extends Handler<PenTool> with ColoredHandler {
   PenTool setColor(SRGBColor color) => data.copyWith(
     property: data.property.copyWith(
       paint: ElementPaint.solid(
-        color: color.withValues(a: getColor().a),
+        color: color,
         blur: data.property.paint.blur,
+      ),
+    ),
+  );
+
+  @override
+  SRGBColor getFillColor() => data.property.fillPaint.previewColor;
+
+  @override
+  PenTool setFillColor(SRGBColor color) => data.copyWith(
+    property: data.property.copyWith(
+      fillPaint: ElementPaint.solid(
+        color: color,
+        blur: data.property.fillPaint.blur,
       ),
     ),
   );

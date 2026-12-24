@@ -42,7 +42,9 @@ class PenOnlyToggle extends StatelessWidget {
                     // - UI is hidden
                     // - Setting to show toggle is disabled
                     // - Document is not loaded
-                    if (!inputState.penDetected ||
+                    if ((!inputState.penDetected &&
+                            settings.penOnlyInput != true &&
+                            inputState.sessionPenOnlyInput != true) ||
                         inputState.hideUi != .visible ||
                         !settings.showPenOnlyToggle ||
                         !loaded) {

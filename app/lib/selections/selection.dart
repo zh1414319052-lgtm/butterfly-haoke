@@ -9,6 +9,7 @@ import 'package:butterfly/dialogs/constraints.dart';
 import 'package:butterfly/dialogs/password.dart';
 import 'package:butterfly/dialogs/texture.dart';
 import 'package:butterfly/dialogs/export/thumbnail.dart';
+import 'package:butterfly/helpers/element_alignment.dart';
 import 'package:butterfly/helpers/point.dart';
 import 'package:butterfly/settings/display_calibration.dart';
 import 'package:butterfly/services/display_calibration.dart';

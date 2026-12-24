@@ -204,6 +204,32 @@ final _viewSettingsPage = SettingsLeapPage<ButterflySettings>(
           write: (context, value) =>
               context.read<SettingsCubit>().changeShowNavigatorPreviews(value),
         ),
+        SettingsLeapCustomSetting(
+          id: 'immersiveStatusBar',
+          displayName: (context) =>
+              AppLocalizations.of(context).immersiveHideStatusBar,
+          enabled: (context, state) =>
+              !kIsWeb && defaultTargetPlatform == TargetPlatform.android,
+          builder: (context, state) {
+            ImmersiveModeSettings.ensureLoaded();
+            return ValueListenableBuilder<bool>(
+              valueListenable: ImmersiveModeSettings.hideStatusBarOnHideUi,
+              builder: (context, enabled, _) => SwitchListTile(
+                secondary: const PhosphorIcon(PhosphorIconsLight.arrowsOut),
+                title: Text(
+                  AppLocalizations.of(context).immersiveHideStatusBar,
+                ),
+                subtitle: Text(
+                  AppLocalizations.of(
+                    context,
+                  ).immersiveHideStatusBarDescription,
+                ),
+                value: enabled,
+                onChanged: ImmersiveModeSettings.setHideStatusBarOnHideUi,
+              ),
+            );
+          },
+        ),
       ],
     ),
     'home': SettingsLeapSection(

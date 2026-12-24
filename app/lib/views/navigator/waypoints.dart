@@ -8,6 +8,7 @@ import 'package:phosphor_flutter/phosphor_flutter.dart';
 
 import '../../cubits/transform.dart';
 import '../../dialogs/delete.dart';
+import '../../dialogs/voice_notes.dart';
 import '../../widgets/editable_list_tile.dart';
 import '../../widgets/reorderable_list_item.dart';
 
@@ -47,6 +48,13 @@ class _WaypointsViewState extends State<WaypointsView> {
                   leading: const PhosphorIcon(
                     PhosphorIconsLight.magnifyingGlass,
                   ),
+                  trailing: [
+                    IconButton(
+                      icon: const PhosphorIcon(PhosphorIconsLight.microphone),
+                      tooltip: AppLocalizations.of(context).voiceNotes,
+                      onPressed: () => showVoiceNotesDialog(context),
+                    ),
+                  ],
                 ),
               ),
               const Divider(),

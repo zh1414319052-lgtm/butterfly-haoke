@@ -3,8 +3,21 @@ part of 'handler.dart';
 mixin ColoredHandler<T extends Tool> on Handler<T> {
   SRGBColor getColor();
   T setColor(SRGBColor color);
+  SRGBColor? getFillColor() => null;
+  T setFillColor(SRGBColor color) => data;
   double? getStrokeWidth() => null;
   T setStrokeWidth(double width) => data;
+  T applyQuickBrush(SRGBColor color, double? width) {
+    var next = setColor(color);
+    if (width != null && getStrokeWidth() != null) {
+      final prevData = data;
+      data = next;
+      next = setStrokeWidth(width);
+      data = prevData;
+    }
+    return next;
+  }
+
   List<Widget> getToolbarActions(DocumentBloc bloc) => const [];
 
   bool _startedDrawing = false;
@@ -23,10 +36,17 @@ mixin ColoredHandler<T extends Tool> on Handler<T> {
     if (visiblity == .hide || (_startedDrawing && visiblity == .temporary)) {
       return null;
     }
+    final fillColor = getFillColor();
     return ColorToolbarView(
       actions: getToolbarActions(bloc),
       color: getColor(),
       onChanged: (value) => changeToolColor(bloc, value),
+      fillColor: fillColor,
+      onFillColorChanged: fillColor == null
+          ? null
+          : (value) => changeToolFillColor(bloc, value),
+      onQuickBrushApplied: (color, width) =>
+          changeTool(bloc, applyQuickBrush(color, width)),
       onEyeDropper: (context) {
         bloc.editorController.toolCubit.changeTemporaryHandler(
           context,
@@ -43,6 +63,9 @@ mixin ColoredHandler<T extends Tool> on Handler<T> {
 
   void changeToolColor(DocumentBloc bloc, SRGBColor value) =>
       changeTool(bloc, setColor(value));
+
+  void changeToolFillColor(DocumentBloc bloc, SRGBColor value) =>
+      changeTool(bloc, setFillColor(value));
 
   void changeToolStrokeWidth(DocumentBloc bloc, double value) =>
       changeTool(bloc, setStrokeWidth(value));

@@ -83,6 +83,24 @@ class PagesView extends StatefulWidget {
   State<PagesView> createState() => _PagesViewState();
 }
 
+enum _PageSortOrder { document, nameAsc, nameDesc }
+
+int _naturalCompare(String a, String b) {
+  final reg = RegExp(r'(\d+|\D+)');
+  final aParts = reg.allMatches(a.toLowerCase()).map((m) => m.group(0)!).toList();
+  final bParts = reg.allMatches(b.toLowerCase()).map((m) => m.group(0)!).toList();
+  final count = aParts.length < bParts.length ? aParts.length : bParts.length;
+  for (var i = 0; i < count; i++) {
+    final ap = aParts[i];
+    final bp = bParts[i];
+    final an = int.tryParse(ap);
+    final bn = int.tryParse(bp);
+    final cmp = (an != null && bn != null) ? an.compareTo(bn) : ap.compareTo(bp);
+    if (cmp != 0) return cmp;
+  }
+  return aParts.length.compareTo(bParts.length);
+}
+
 class _PagesViewState extends State<PagesView> {
   final TextEditingController _locationController = .new();
   final TextEditingController _rangeController = .new();
@@ -92,6 +110,7 @@ class _PagesViewState extends State<PagesView> {
   String? _rangeError;
   bool _updatingRangeText = false;
   bool _showInternalPageNumbers = false;
+  _PageSortOrder _sortOrder = .document;
 
   @override
   void dispose() {
@@ -190,6 +209,72 @@ class _PagesViewState extends State<PagesView> {
     });
   }
 
+  Future<void> _showQuickJumpDialog(
+    BuildContext context,
+    List<(String, String)> pages,
+    int currentIndex,
+  ) async {
+    if (pages.isEmpty) return;
+    final loc = AppLocalizations.of(context);
+    final controller = TextEditingController(
+      text: currentIndex >= 0 ? '${currentIndex + 1}' : '1',
+    );
+    final target = await showDialog<int>(
+      context: context,
+      builder: (dialogContext) {
+        void submit() {
+          final parsed = int.tryParse(controller.text.trim());
+          if (parsed == null || parsed < 1 || parsed > pages.length) return;
+          Navigator.of(dialogContext).pop(parsed);
+        }
+
+        return AlertDialog(
+          title: Text(loc.jumpToPage),
+          content: TextField(
+            controller: controller,
+            autofocus: true,
+            keyboardType: TextInputType.number,
+            decoration: InputDecoration(
+              filled: true,
+              labelText: loc.jumpToPageHint(pages.length),
+              hintText: '1 - ${pages.length}',
+            ),
+            onSubmitted: (_) => submit(),
+          ),
+          actions: [
+            TextButton(
+              onPressed: () => Navigator.of(dialogContext).pop(),
+              child: Text(
+                MaterialLocalizations.of(dialogContext).cancelButtonLabel,
+              ),
+            ),
+            FilledButton(
+              onPressed: submit,
+              child: Text(loc.jumpToPageAction),
+            ),
+          ],
+        );
+      },
+    );
+    controller.dispose();
+    if (target == null || !context.mounted) return;
+    final pagePath = pages[target - 1].$2;
+    context.read<DocumentBloc>().add(PageChanged(pagePath));
+    widget.onNavigate?.call();
+  }
+
+  List<PageEntity> _sortEntities(List<PageEntity> entities) {
+    if (_sortOrder == .document) return entities;
+    final folders = entities.where((e) => !e.isFile).toList();
+    final files = entities.where((e) => e.isFile).toList();
+    int cmp(PageEntity a, PageEntity b) => _sortOrder == .nameAsc
+        ? _naturalCompare(a.name, b.name)
+        : _naturalCompare(b.name, a.name);
+    folders.sort(cmp);
+    files.sort(cmp);
+    return [...folders, ...files];
+  }
+
   Future<void> _deleteSelectedPages(BuildContext context) async {
     if (_selectionController.selectedIds.isEmpty) return;
     final result = await showDialog<bool>(
@@ -251,6 +336,73 @@ class _PagesViewState extends State<PagesView> {
                   mainAxisSize: .min,
                   children: [
                     IconButton(
+                      icon: const Icon(PhosphorIconsLight.arrowBendUpRight),
+                      tooltip: AppLocalizations.of(context).jumpToPage,
+                      onPressed: pages.length <= 1
+                          ? null
+                          : () => _showQuickJumpDialog(
+                              context,
+                              pages,
+                              index ?? 0,
+                            ),
+                    ),
+                    MenuAnchor(
+                      menuChildren: [
+                        MenuItemButton(
+                          leadingIcon: Icon(
+                            _sortOrder == .document
+                                ? PhosphorIconsFill.check
+                                : PhosphorIconsLight.list,
+                          ),
+                          onPressed: () =>
+                              setState(() => _sortOrder = .document),
+                          child: Text(
+                            AppLocalizations.of(context).sortOrderDefault,
+                          ),
+                        ),
+                        MenuItemButton(
+                          leadingIcon: Icon(
+                            _sortOrder == .nameAsc
+                                ? PhosphorIconsFill.check
+                                : PhosphorIconsLight.sortAscending,
+                          ),
+                          onPressed: () =>
+                              setState(() => _sortOrder = .nameAsc),
+                          child: Text(
+                            AppLocalizations.of(context).sortOrderNameAsc,
+                          ),
+                        ),
+                        MenuItemButton(
+                          leadingIcon: Icon(
+                            _sortOrder == .nameDesc
+                                ? PhosphorIconsFill.check
+                                : PhosphorIconsLight.sortDescending,
+                          ),
+                          onPressed: () =>
+                              setState(() => _sortOrder = .nameDesc),
+                          child: Text(
+                            AppLocalizations.of(context).sortOrderNameDesc,
+                          ),
+                        ),
+                      ],
+                      builder: (context, menuController, child) => IconButton(
+                        icon: Icon(
+                          _sortOrder == .nameDesc
+                              ? PhosphorIconsLight.sortDescending
+                              : PhosphorIconsLight.sortAscending,
+                        ),
+                        isSelected: _sortOrder != .document,
+                        tooltip: AppLocalizations.of(context).sortPages,
+                        onPressed: () {
+                          if (menuController.isOpen) {
+                            menuController.close();
+                          } else {
+                            menuController.open();
+                          }
+                        },
+                      ),
+                    ),
+                    IconButton(
                       icon: const Icon(PhosphorIconsLight.listNumbers),
                       selectedIcon: const Icon(PhosphorIconsFill.listNumbers),
                       isSelected: _showInternalPageNumbers,
@@ -280,7 +432,10 @@ class _PagesViewState extends State<PagesView> {
               child: ValueListenableBuilder<TextEditingValue>(
                 valueListenable: _locationController,
                 builder: (context, value, child) {
-                  final all = buildPageEntitiesForLocation(pages, value.text);
+                  final all = _sortEntities(
+                    buildPageEntitiesForLocation(pages, value.text),
+                  );
+                  final canReorder = _sortOrder == .document;
                   return Material(
                     type: .transparency,
                     child: MultiSelectRegion<String>(
@@ -290,6 +445,7 @@ class _PagesViewState extends State<PagesView> {
                             buildDefaultDragHandles: false,
                             itemCount: all.length,
                             onReorderItem: (oldIndex, newIndex) {
+                              if (!canReorder) return;
                               if (oldIndex < 0 ||
                                   oldIndex >= all.length ||
                                   newIndex < 0 ||
@@ -356,6 +512,7 @@ class _PagesViewState extends State<PagesView> {
                                 selected: entity.path == currentName,
                                 showInternalPageNumber:
                                     _showInternalPageNumbers,
+                                canReorder: canReorder,
                                 locationController: _locationController,
                                 controller: controller,
                                 data: state.data,
@@ -608,6 +765,7 @@ class _PageEntityListTile extends StatelessWidget {
     required this.state,
     required this.selected,
     required this.showInternalPageNumber,
+    this.canReorder = true,
     required this.locationController,
     required this.controller,
     required this.data,
@@ -621,6 +779,7 @@ class _PageEntityListTile extends StatelessWidget {
   final DocumentLoadSuccess state;
   final bool selected;
   final bool showInternalPageNumber;
+  final bool canReorder;
   final NoteData data;
   final int index;
   final TextEditingController locationController;
@@ -639,7 +798,7 @@ class _PageEntityListTile extends StatelessWidget {
             : selected);
     return ReorderableListItem(
       index: index,
-      enabled: editable && !isSelectionMode,
+      enabled: editable && !isSelectionMode && canReorder,
       key: key,
       child: EditableListTile(
         initialValue: entity.name,

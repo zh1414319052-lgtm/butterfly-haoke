@@ -10,12 +10,15 @@ import 'package:butterfly/api/save.dart';
 import 'package:butterfly/cubits/editor_controller.dart';
 import 'package:butterfly/cubits/transform.dart';
 import 'package:butterfly/dialogs/collaboration/dialog.dart';
+import 'package:butterfly/dialogs/paper_guides.dart';
+import 'package:butterfly/dialogs/voice_notes.dart';
 import 'package:butterfly/main.dart';
 import 'package:butterfly/services/import.dart';
 import 'package:butterfly/services/network.dart';
 import 'package:butterfly/views/edit.dart';
 import 'package:butterfly/visualizer/asset.dart';
 import 'package:butterfly/widgets/search.dart';
+import 'package:butterfly/widgets/split_page_reference.dart';
 import 'package:butterfly_api/butterfly_api.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -814,6 +817,59 @@ class MainPopupMenu extends StatelessWidget {
                               AppLocalizations.of(context).background,
                             ),
                           ),
+                          MenuItemButton(
+                            leadingIcon: const PhosphorIcon(
+                              PhosphorIconsLight.squaresFour,
+                            ),
+                            onPressed: loaded
+                                ? () => showPaperGuidesDialog(context)
+                                : null,
+                            child: Text(
+                              AppLocalizations.of(context).paperGuides,
+                            ),
+                          ),
+                          MenuItemButton(
+                            leadingIcon: const PhosphorIcon(
+                              PhosphorIconsLight.columns,
+                            ),
+                            onPressed: loaded
+                                ? () {
+                                    final bloc = context.read<DocumentBloc>();
+                                    final docState = bloc.state;
+                                    String? fallback;
+                                    if (docState is DocumentLoadSuccess) {
+                                      final pages = docState.data.getPages(true);
+                                      final idx = pages.indexOf(
+                                        docState.pageName,
+                                      );
+                                      if (idx + 1 < pages.length) {
+                                        fallback = pages[idx + 1];
+                                      } else if (idx - 1 >= 0) {
+                                        fallback = pages[idx - 1];
+                                      } else {
+                                        fallback = docState.pageName;
+                                      }
+                                    }
+                                    context
+                                        .read<SplitReferenceController>()
+                                        .toggle(fallbackPageName: fallback);
+                                  }
+                                : null,
+                            child: Text(
+                              AppLocalizations.of(context).splitReferenceView,
+                            ),
+                          ),
+                          MenuItemButton(
+                            leadingIcon: const PhosphorIcon(
+                              PhosphorIconsLight.microphone,
+                            ),
+                            onPressed: loaded
+                                ? () => showVoiceNotesDialog(context)
+                                : null,
+                            child: Text(
+                              AppLocalizations.of(context).voiceNotes,
+                            ),
+                          ),
                           SubmenuButton(
                             menuChildren: [
                               MenuItemButton(
@@ -908,6 +964,17 @@ class MainPopupMenu extends StatelessWidget {
                                   );
                                 },
                                 child: Text(AppLocalizations.of(context).pdf),
+                              ),
+                              MenuItemButton(
+                                leadingIcon: const PhosphorIcon(
+                                  PhosphorIconsLight.squaresFour,
+                                ),
+                                onPressed: loaded
+                                    ? () => exportPagedPdfFromAreas(context)
+                                    : null,
+                                child: Text(
+                                  AppLocalizations.of(context).pagedPdfExport,
+                                ),
                               ),
                               MenuItemButton(
                                 leadingIcon: const PhosphorIcon(
@@ -1098,6 +1165,26 @@ class MainPopupMenu extends StatelessWidget {
                                   .enterTouchHideUI();
                             },
                             child: Text(AppLocalizations.of(context).hideUI),
+                          ),
+                          CheckboxMenuButton(
+                            value: context
+                                .read<EditorInputCubit>()
+                                .effectivePenOnlyInput,
+                            onChanged: (value) {
+                              final next = value ?? false;
+                              final settingsCubit = context
+                                  .read<SettingsCubit>();
+                              if (settingsCubit.state.penOnlyInput == null) {
+                                context
+                                    .read<EditorInputCubit>()
+                                    .setSessionPenOnlyInput(next);
+                              } else {
+                                settingsCubit.changePenOnlyInput(next);
+                              }
+                            },
+                            child: Text(
+                              AppLocalizations.of(context).penOnlyInput,
+                            ),
                           ),
                         ],
                         if (saveState.embedding?.fullScreen.canToggle != false)

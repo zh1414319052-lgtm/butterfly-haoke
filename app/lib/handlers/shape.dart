@@ -121,11 +121,37 @@ class ShapeHandler extends PastingHandler<ShapeTool> with ColoredHandler {
   ShapeTool setColor(SRGBColor color) => data.copyWith(
     property: data.property.copyWith(
       paint: ElementPaint.solid(
-        color: color.withValues(a: getColor().a),
+        color: color,
         blur: data.property.paint.blur,
       ),
     ),
   );
+
+  @override
+  SRGBColor? getFillColor() => switch (data.property.shape) {
+    CircleShape(:final fillPaint) ||
+    RectangleShape(:final fillPaint) ||
+    TriangleShape(:final fillPaint) => fillPaint.previewColor,
+    LineShape() => null,
+  };
+
+  @override
+  ShapeTool setFillColor(SRGBColor color) {
+    final shape = data.property.shape;
+    final nextShape = switch (shape) {
+      CircleShape s => s.copyWith(
+        fillPaint: ElementPaint.solid(color: color, blur: s.fillPaint.blur),
+      ),
+      RectangleShape s => s.copyWith(
+        fillPaint: ElementPaint.solid(color: color, blur: s.fillPaint.blur),
+      ),
+      TriangleShape s => s.copyWith(
+        fillPaint: ElementPaint.solid(color: color, blur: s.fillPaint.blur),
+      ),
+      LineShape() => shape,
+    };
+    return data.copyWith(property: data.property.copyWith(shape: nextShape));
+  }
 
   @override
   double getStrokeWidth() => data.property.strokeWidth;

@@ -8,6 +8,7 @@ import 'package:butterfly/cubits/settings.dart';
 import 'package:butterfly/dialogs/template.dart';
 import 'package:butterfly/helpers/app_locale.dart';
 import 'package:butterfly/models/defaults.dart';
+import 'package:butterfly/settings/data.dart';
 import 'package:butterfly/settings/home.dart';
 import 'package:butterfly/views/files/card.dart';
 import 'package:butterfly/views/files/recent.dart';
@@ -71,6 +72,52 @@ class _HomePageState extends State<HomePage> {
     });
   }
 
+  Future<void> _showLocalBackupMenu(BuildContext context) async {
+    final loc = AppLocalizations.of(context);
+    await showDialog<void>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: Row(
+          spacing: 8,
+          children: [
+            const PhosphorIcon(PhosphorIconsLight.archive),
+            Expanded(child: Text(loc.localBackupRestore)),
+          ],
+        ),
+        content: Column(
+          mainAxisSize: .min,
+          children: [
+            ListTile(
+              leading: const PhosphorIcon(PhosphorIconsLight.export),
+              title: Text(loc.exportAllFiles),
+              onTap: () {
+                Navigator.of(dialogContext).pop();
+                exportData(context);
+              },
+            ),
+            ListTile(
+              leading: const PhosphorIcon(PhosphorIconsLight.arrowSquareIn),
+              title: Text(loc.restoreLocalBackup),
+              subtitle: Text(loc.restoreLocalBackupDescription),
+              onTap: () {
+                Navigator.of(dialogContext).pop();
+                restoreDataFromZip(context, onRestored: _reloadFiles);
+              },
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(),
+            child: Text(
+              MaterialLocalizations.of(dialogContext).closeButtonLabel,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final size = MediaQuery.sizeOf(context);
@@ -119,6 +166,11 @@ class _HomePageState extends State<HomePage> {
                         context.read<SettingsCubit>().updateLastVersion();
                       },
                     ),
+                  IconButton(
+                    icon: const PhosphorIcon(PhosphorIconsLight.archive),
+                    tooltip: AppLocalizations.of(context).localBackupRestore,
+                    onPressed: () => _showLocalBackupMenu(context),
+                  ),
                   IconButton(
                     icon: const PhosphorIcon(PhosphorIconsLight.bookOpen),
                     tooltip: AppLocalizations.of(context).documentation,

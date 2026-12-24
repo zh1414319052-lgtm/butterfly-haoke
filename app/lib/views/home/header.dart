@@ -103,6 +103,11 @@ class _HeaderHomeViewState extends State<_HeaderHomeView>
           label: Text(AppLocalizations.of(context).documentation),
         ),
         IconButton(
+          onPressed: () => restoreDataFromZip(context),
+          icon: const PhosphorIcon(PhosphorIconsLight.archive),
+          tooltip: AppLocalizations.of(context).restoreLocalBackup,
+        ),
+        IconButton(
           onPressed: () => openSettings(context),
           icon: const PhosphorIcon(PhosphorIconsLight.gear),
           tooltip: AppLocalizations.of(context).settings,

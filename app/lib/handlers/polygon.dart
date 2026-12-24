@@ -106,6 +106,19 @@ class PolygonHandler extends Handler<PolygonTool> with ColoredHandler {
   );
 
   @override
+  SRGBColor getFillColor() => data.property.fillPaint.previewColor;
+
+  @override
+  PolygonTool setFillColor(SRGBColor color) => data.copyWith(
+    property: data.property.copyWith(
+      fillPaint: ElementPaint.solid(
+        color: color,
+        blur: data.property.fillPaint.blur,
+      ),
+    ),
+  );
+
+  @override
   double getStrokeWidth() => data.property.strokeWidth;
 
   @override

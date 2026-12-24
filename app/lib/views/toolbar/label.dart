@@ -1,6 +1,8 @@
 import 'dart:math';
 
+import 'package:butterfly/dialogs/latex_palette.dart';
 import 'package:butterfly/dialogs/packs/color_pick.dart';
+import 'package:butterfly/helpers/math_eval.dart';
 import 'package:butterfly/helpers/number.dart';
 import 'package:butterfly/visualizer/element.dart';
 import 'package:butterfly/visualizer/text.dart';
@@ -342,6 +344,21 @@ class _LabelToolbarViewState extends State<LabelToolbarView> {
                             ),
                           ),
                         ),
+                      ),
+                      const SizedBox(width: 8),
+                      IconButton(
+                        icon: const PhosphorIcon(PhosphorIconsLight.equals),
+                        tooltip: AppLocalizations.of(context).evaluateMath,
+                        onPressed: value.element == null
+                            ? null
+                            : () => _evaluateMathInLabel(context, value),
+                      ),
+                      IconButton(
+                        icon: const PhosphorIcon(PhosphorIconsLight.function),
+                        tooltip: AppLocalizations.of(context).quickLatexPalette,
+                        onPressed: value.element == null
+                            ? null
+                            : () => _openLatexPalette(context, value),
                       ),
                       const SizedBox(width: 8),
                       MenuAnchor(
@@ -933,6 +950,99 @@ class _LabelToolbarViewState extends State<LabelToolbarView> {
         ),
       ),
     );
+  }
+
+  void _evaluateMathInLabel(BuildContext context, LabelContext value) {
+    final loc = AppLocalizations.of(context);
+    final rawText = value.text;
+    if (rawText == null) return;
+    final sel = value.selection;
+    final start = sel.isValid ? sel.start : rawText.length;
+    final end = sel.isValid ? sel.end : rawText.length;
+    final eval = OfflineMathEvaluator.evaluateInText(rawText, start, end);
+    if (eval == null) {
+      ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+        SnackBar(
+          content: Text(loc.mathEvalNoExpression),
+          duration: const Duration(seconds: 2),
+        ),
+      );
+      return;
+    }
+    final nextOffset = eval.replaceStart + eval.replacement.length;
+    switch (value) {
+      case MarkdownContext e:
+        final element = e.element;
+        if (element == null) return;
+        final updatedText = rawText.replaceRange(
+          eval.replaceStart,
+          eval.replaceEnd,
+          eval.replacement,
+        );
+        widget.onChanged(
+          e.copyWith(
+            element: element.copyWith(text: updatedText),
+            selection: TextSelection.collapsed(offset: nextOffset),
+          ),
+        );
+      case TextContext e:
+        final element = e.element;
+        if (element == null) return;
+        final paragraph = element.area.paragraph.replace(
+          text.TextSpan(text: eval.replacement),
+          eval.replaceStart,
+          eval.replaceEnd - eval.replaceStart,
+        );
+        widget.onChanged(
+          e.copyWith(
+            element: element.copyWith.area(paragraph: paragraph),
+            selection: TextSelection.collapsed(offset: nextOffset),
+          ),
+        );
+    }
+  }
+
+  Future<void> _openLatexPalette(
+    BuildContext context,
+    LabelContext value,
+  ) async {
+    final rawText = value.text ?? '';
+    final sel = value.selection;
+    final start = sel.isValid ? sel.start.clamp(0, rawText.length) : rawText.length;
+    final end = sel.isValid ? sel.end.clamp(0, rawText.length) : rawText.length;
+    var initial = end > start ? rawText.substring(start, end).trim() : '';
+    if (initial.startsWith(r'$') && initial.endsWith(r'$') && initial.length >= 2) {
+      initial = initial.substring(1, initial.length - 1).trim();
+    }
+    final tex = await showLatexPaletteDialog(context, initialTex: initial);
+    if (tex == null || tex.isEmpty) return;
+    switch (value) {
+      case MarkdownContext e:
+        final element = e.element;
+        if (element == null) return;
+        final wrapped = '\$$tex\$';
+        final updatedText = rawText.replaceRange(start, end, wrapped);
+        widget.onChanged(
+          e.copyWith(
+            element: element.copyWith(text: updatedText),
+            selection: TextSelection.collapsed(offset: start + wrapped.length),
+          ),
+        );
+      case TextContext e:
+        final element = e.element;
+        if (element == null) return;
+        final paragraph = element.area.paragraph.replace(
+          text.MathTextSpan(text: tex),
+          start,
+          end - start,
+        );
+        widget.onChanged(
+          e.copyWith(
+            element: element.copyWith.area(paragraph: paragraph),
+            selection: TextSelection.collapsed(offset: start + tex.length),
+          ),
+        );
+    }
   }
 
   Widget _buildMathWidget(BuildContext context, TextContext value) {

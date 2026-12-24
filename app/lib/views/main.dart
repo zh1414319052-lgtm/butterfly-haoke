@@ -14,6 +14,7 @@ import 'package:butterfly/cubits/transform.dart';
 import 'package:butterfly/dialogs/collaboration/swamp_token.dart';
 import 'package:butterfly/embed/embedding.dart';
 import 'package:butterfly/embed/view_state.dart';
+import 'package:butterfly/helpers/immersive_mode.dart';
 import 'package:butterfly/models/defaults.dart';
 import 'package:butterfly_api/butterfly_api.dart';
 import 'package:butterfly/renderers/renderer.dart';
@@ -31,6 +32,7 @@ import 'package:butterfly/views/error.dart';
 import 'package:butterfly/views/property.dart';
 import 'package:butterfly/widgets/document_page_preview.dart';
 import 'package:butterfly/widgets/global_shortcuts.dart';
+import 'package:butterfly/widgets/split_page_reference.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
@@ -136,6 +138,8 @@ class _ProjectPageState extends State<ProjectPage> with WidgetsBindingObserver {
   (GoRouter, LocalKey)? _exitKey;
   Future<bool>? _exitConfirmation;
   final SearchController _searchController = .new();
+  final SplitReferenceController _splitReferenceController =
+      SplitReferenceController();
   late final CloseSubscription _closeSubscription;
   late final WindowCubit _windowCubit;
   late final bool _openedInFullScreen;
@@ -146,6 +150,7 @@ class _ProjectPageState extends State<ProjectPage> with WidgetsBindingObserver {
   @override
   void initState() {
     super.initState();
+    ImmersiveModeSettings.ensureLoaded();
     _windowCubit = context.read<WindowCubit>();
     _openedInFullScreen = _windowCubit.state.fullScreen;
     WidgetsBinding.instance.addObserver(this);
@@ -716,6 +721,7 @@ class _ProjectPageState extends State<ProjectPage> with WidgetsBindingObserver {
       unawaited(_windowCubit.changeFullScreen(false));
     }
     unawaited(_disposeDocumentState());
+    _splitReferenceController.dispose();
     _searchController.dispose();
     super.dispose();
   }
@@ -763,6 +769,7 @@ class _ProjectPageState extends State<ProjectPage> with WidgetsBindingObserver {
               RepositoryProvider.value(value: runtime.editorController),
               RepositoryProvider.value(value: runtime.importService!),
               RepositoryProvider.value(value: runtime.exportService!),
+              RepositoryProvider.value(value: _splitReferenceController),
             ],
             child: GestureDetector(
               onTap: () {
@@ -1205,7 +1212,7 @@ class _MainBody extends StatelessWidget {
           cancelTouchesOnSystemBarReveal:
               !kIsWeb &&
               defaultTargetPlatform == TargetPlatform.android &&
-              windowState.fullScreen,
+              (windowState.fullScreen || inputState.hideUi != .visible),
         ),
         _buildSelectionListener(context, toolState),
         SafeArea(
@@ -1223,8 +1230,76 @@ class _MainBody extends StatelessWidget {
       ],
     );
 
+    final splitController = context.read<SplitReferenceController>();
+    final editorContent = ListenableBuilder(
+      listenable: splitController,
+      builder: (context, _) {
+        if (!splitController.enabled ||
+            state is! DocumentLoadSuccess ||
+            inputState.hideUi != .visible) {
+          return content;
+        }
+        final useHorizontalSplit =
+            constraints.maxWidth >= constraints.maxHeight &&
+            constraints.maxWidth >= 600;
+        final refFlex = (splitController.ratio * 1000).round().clamp(250, 650);
+        final mainFlex = 1000 - refFlex;
+        final refPane = SplitPageReferencePane(
+          controller: splitController,
+          verticalSplit: !useHorizontalSplit,
+        );
+        final divider = GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onPanUpdate: (details) {
+            final total = useHorizontalSplit
+                ? constraints.maxWidth
+                : constraints.maxHeight;
+            if (total <= 0) return;
+            final delta = useHorizontalSplit
+                ? details.delta.dx
+                : details.delta.dy;
+            splitController.setRatio(splitController.ratio + delta / total);
+          },
+          child: Container(
+            width: useHorizontalSplit ? 8 : double.infinity,
+            height: useHorizontalSplit ? double.infinity : 8,
+            color: ColorScheme.of(context).outlineVariant.withValues(
+              alpha: 0.45,
+            ),
+            child: Center(
+              child: Container(
+                width: useHorizontalSplit ? 3 : 36,
+                height: useHorizontalSplit ? 36 : 3,
+                decoration: BoxDecoration(
+                  color: ColorScheme.of(context).outline,
+                  borderRadius: const BorderRadius.all(Radius.circular(2)),
+                ),
+              ),
+            ),
+          ),
+        );
+        if (useHorizontalSplit) {
+          return Row(
+            textDirection: .ltr,
+            children: [
+              Expanded(flex: refFlex, child: refPane),
+              divider,
+              Expanded(flex: mainFlex, child: content),
+            ],
+          );
+        }
+        return Column(
+          children: [
+            Expanded(flex: refFlex, child: refPane),
+            divider,
+            Expanded(flex: mainFlex, child: content),
+          ],
+        );
+      },
+    );
+
     if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
-      return content;
+      return editorContent;
     }
 
     return BlocSelector<DocumentBloc, DocumentState, Color?>(
@@ -1245,13 +1320,16 @@ class _MainBody extends StatelessWidget {
         final iconBrightness = canvasBrightness == Brightness.dark
             ? Brightness.light
             : Brightness.dark;
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: SystemUiOverlayStyle(
-            systemNavigationBarColor: effectiveColor.withValues(alpha: 0.78),
-            systemNavigationBarIconBrightness: iconBrightness,
-            systemNavigationBarContrastEnforced: true,
+        return _AndroidImmersiveSync(
+          hideUi: inputState.hideUi != .visible,
+          child: AnnotatedRegion<SystemUiOverlayStyle>(
+            value: SystemUiOverlayStyle(
+              systemNavigationBarColor: effectiveColor.withValues(alpha: 0.78),
+              systemNavigationBarIconBrightness: iconBrightness,
+              systemNavigationBarContrastEnforced: true,
+            ),
+            child: editorContent,
           ),
-          child: content,
         );
       },
     );
@@ -1422,12 +1500,15 @@ class _MainBody extends StatelessWidget {
                   edgeAttached: edgeAttached,
                 ),
               if (inputState.hideUi == .touch)
-                FloatingActionButton.small(
-                  tooltip: AppLocalizations.of(context).exit,
-                  child: const Icon(PhosphorIconsLight.door),
-                  onPressed: () {
-                    context.read<EditorInputCubit>().exitHideUI();
-                  },
+                Opacity(
+                  opacity: 0.72,
+                  child: FloatingActionButton.small(
+                    tooltip: AppLocalizations.of(context).exit,
+                    child: const Icon(PhosphorIconsLight.door),
+                    onPressed: () {
+                      context.read<EditorInputCubit>().exitHideUI();
+                    },
+                  ),
                 ),
             ],
           ),
@@ -1457,4 +1538,47 @@ class _MainBody extends StatelessWidget {
       children: isLeft ? children.reversed.toList() : children,
     );
   }
+}
+
+class _AndroidImmersiveSync extends StatefulWidget {
+  final bool hideUi;
+  final Widget child;
+
+  const _AndroidImmersiveSync({required this.hideUi, required this.child});
+
+  @override
+  State<_AndroidImmersiveSync> createState() => _AndroidImmersiveSyncState();
+}
+
+class _AndroidImmersiveSyncState extends State<_AndroidImmersiveSync> {
+  @override
+  void initState() {
+    super.initState();
+    ImmersiveModeSettings.hideStatusBarOnHideUi.addListener(_sync);
+    _sync();
+  }
+
+  @override
+  void didUpdateWidget(covariant _AndroidImmersiveSync oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.hideUi != widget.hideUi) {
+      _sync();
+    }
+  }
+
+  void _sync() {
+    final immersive =
+        widget.hideUi && ImmersiveModeSettings.hideStatusBarOnHideUi.value;
+    ImmersiveModeSettings.applyAndroidImmersive(immersive);
+  }
+
+  @override
+  void dispose() {
+    ImmersiveModeSettings.hideStatusBarOnHideUi.removeListener(_sync);
+    ImmersiveModeSettings.restoreAndroidSystemUi();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
 }

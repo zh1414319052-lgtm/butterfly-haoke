@@ -3,6 +3,7 @@ import 'package:butterfly/cubits/editor_controller.dart';
 import 'package:butterfly/cubits/settings.dart';
 import 'package:butterfly/dialogs/area/context.dart';
 import 'package:butterfly/dialogs/area/init.dart';
+import 'package:butterfly/dialogs/paper_guides.dart';
 import 'package:butterfly/handlers/handler.dart';
 import 'package:butterfly/helpers/page.dart';
 import 'package:butterfly/helpers/rect.dart';
@@ -354,10 +355,25 @@ class _AreasViewState extends State<AreasView> {
             }
 
             if (!_showAllPages && state.page.areas.isEmpty) {
-              return AreasInitializationView(
-                onCreate: _createArea,
-                insideDocument: true,
-                initialName: state.page.createAreaName(context),
+              return Column(
+                crossAxisAlignment: .stretch,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 12, 12, 0),
+                    child: FilledButton.tonalIcon(
+                      onPressed: () => showPaperGuidesDialog(context),
+                      icon: const PhosphorIcon(PhosphorIconsLight.squaresFour),
+                      label: Text(AppLocalizations.of(context).paperGuides),
+                    ),
+                  ),
+                  Expanded(
+                    child: AreasInitializationView(
+                      onCreate: _createArea,
+                      insideDocument: true,
+                      initialName: state.page.createAreaName(context),
+                    ),
+                  ),
+                ],
               );
             }
 
@@ -378,6 +394,23 @@ class _AreasViewState extends State<AreasView> {
                       PhosphorIconsLight.magnifyingGlass,
                     ),
                     trailing: [
+                      IconButton(
+                        icon: const PhosphorIcon(PhosphorIconsLight.squaresFour),
+                        tooltip: AppLocalizations.of(context).paperGuides,
+                        onPressed: () => showPaperGuidesDialog(context),
+                      ),
+                      IconButton(
+                        icon: const PhosphorIcon(
+                          PhosphorIconsLight.filePdf,
+                          textDirection: .ltr,
+                        ),
+                        tooltip: AppLocalizations.of(
+                          context,
+                        ).exportPagedPdf(state.page.areas.length),
+                        onPressed: state.page.areas.isEmpty
+                            ? null
+                            : () => exportPagedPdfFromAreas(context),
+                      ),
                       IconButton(
                         icon: const PhosphorIcon(
                           PhosphorIconsLight.files,

@@ -52,6 +52,50 @@ class ElementSelection<T extends PadElement> extends Selection<Renderer<T>> {
         selected.length.toDouble();
     return [
       ...super.buildProperties(context),
+      if (selected.length >= 2)
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          child: Column(
+            crossAxisAlignment: .start,
+            children: [
+              Text(
+                AppLocalizations.of(context).alignAndDistribute,
+                style: TextTheme.of(context).titleSmall,
+              ),
+              const SizedBox(height: 6),
+              Wrap(
+                spacing: 6,
+                runSpacing: 6,
+                children: ElementAlignAction.values
+                    .where((a) => !a.requiresThree || selected.length >= 3)
+                    .map(
+                      (action) => IconButton.filledTonal(
+                        tooltip: action.getLocalizedName(context),
+                        icon: PhosphorIcon(action.icon(), size: 18),
+                        onPressed: () {
+                          final changes = computeElementAlignment(
+                            selected,
+                            action,
+                          );
+                          if (changes.isEmpty) return;
+                          final updated = selected
+                              .map((r) {
+                                final id = r.element.id;
+                                final replaced = id != null
+                                    ? changes[id]?.firstOrNull
+                                    : null;
+                                return (replaced is T ? replaced : r.element);
+                              })
+                              .toList();
+                          updateElements(context, updated);
+                        },
+                      ),
+                    )
+                    .toList(),
+              ),
+            ],
+          ),
+        ),
       OffsetListTile(
         value: position,
         title: Text(AppLocalizations.of(context).position),

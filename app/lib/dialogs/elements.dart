@@ -1,5 +1,7 @@
 import 'package:butterfly/dialogs/area/context.dart';
 import 'package:butterfly/handlers/handler.dart';
+import 'package:butterfly/helpers/element_alignment.dart';
+import 'package:butterfly/helpers/selection_image_export.dart';
 import 'package:butterfly/services/export.dart';
 import 'package:butterfly/visualizer/event.dart';
 import 'package:butterfly/widgets/context_menu.dart';
@@ -125,6 +127,96 @@ ContextMenuBuilder buildElementsContextMenu(
           icon: const PhosphorIcon(PhosphorIconsLight.trash),
           label: AppLocalizations.of(context).delete,
         ),
+        ContextMenuGroup(
+          label: AppLocalizations.of(context).selectionImage,
+          icon: const PhosphorIcon(PhosphorIconsLight.fileImage),
+          children: [
+            MenuItemButton(
+              leadingIcon: const PhosphorIcon(PhosphorIconsLight.clipboard),
+              child: Text(
+                AppLocalizations.of(context).copySelectionPngTransparent,
+              ),
+              onPressed: () {
+                final hostContext = Navigator.of(context).context;
+                Navigator.of(context).pop(true);
+                copySelectionAsPng(
+                  hostContext,
+                  bloc,
+                  state,
+                  clipboardManager,
+                  rect,
+                  includeBackground: false,
+                );
+              },
+            ),
+            MenuItemButton(
+              leadingIcon: const PhosphorIcon(PhosphorIconsLight.image),
+              child: Text(AppLocalizations.of(context).copySelectionPngWithBg),
+              onPressed: () {
+                final hostContext = Navigator.of(context).context;
+                Navigator.of(context).pop(true);
+                copySelectionAsPng(
+                  hostContext,
+                  bloc,
+                  state,
+                  clipboardManager,
+                  rect,
+                  includeBackground: true,
+                );
+              },
+            ),
+            MenuItemButton(
+              leadingIcon: const PhosphorIcon(PhosphorIconsLight.shareNetwork),
+              child: Text(
+                AppLocalizations.of(context).shareSelectionPngTransparent,
+              ),
+              onPressed: () {
+                final hostContext = Navigator.of(context).context;
+                Navigator.of(context).pop(true);
+                shareSelectionAsPng(
+                  hostContext,
+                  bloc,
+                  state,
+                  rect,
+                  includeBackground: false,
+                );
+              },
+            ),
+            MenuItemButton(
+              leadingIcon: const PhosphorIcon(PhosphorIconsLight.export),
+              child: Text(AppLocalizations.of(context).shareSelectionPngWithBg),
+              onPressed: () {
+                final hostContext = Navigator.of(context).context;
+                Navigator.of(context).pop(true);
+                shareSelectionAsPng(
+                  hostContext,
+                  bloc,
+                  state,
+                  rect,
+                  includeBackground: true,
+                );
+              },
+            ),
+          ],
+        ),
+        if (renderers.length >= 2)
+          ContextMenuGroup(
+            label: AppLocalizations.of(context).alignAndDistribute,
+            icon: const PhosphorIcon(PhosphorIconsLight.alignLeftSimple),
+            children: ElementAlignAction.values
+                .where((a) => !a.requiresThree || renderers.length >= 3)
+                .map(
+                  (action) => MenuItemButton(
+                    leadingIcon: PhosphorIcon(action.icon()),
+                    child: Text(action.getLocalizedName(context)),
+                    onPressed: () {
+                      Navigator.of(context).pop(true);
+                      applyElementAlignment(bloc, renderers, action);
+                    },
+                  ),
+                )
+                .toList(),
+          ),
         ContextMenuGroup(
           icon: const Icon(PhosphorIconsLight.layout),
           children: Arrangement.values

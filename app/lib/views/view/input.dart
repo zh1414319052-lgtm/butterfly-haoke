@@ -143,6 +143,20 @@ class _ViewportInputCoordinator {
           )) {
         return false;
       }
+      if (event.kind == .touch &&
+          !kIsWeb &&
+          (defaultTargetPlatform == TargetPlatform.android ||
+              defaultTargetPlatform == TargetPlatform.iOS) &&
+          ImmersiveModeSettings.edgePalmGuard.value &&
+          _activePointers.isEmpty) {
+        final viewportWidth = input.getEventContext().viewportSize.width;
+        const edgeMargin = 16.0;
+        if (viewportWidth > edgeMargin * 4 &&
+            (event.localPosition.dx < edgeMargin ||
+                event.localPosition.dx > viewportWidth - edgeMargin)) {
+          return false;
+        }
+      }
       _activePointers[pointer] = event.kind;
       if (_unsettledPointers++ == 0) {
         final saveCubit = _inputSaveCubit = input.cubit.saveCubit;

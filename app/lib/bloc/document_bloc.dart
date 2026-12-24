@@ -172,13 +172,108 @@ class DocumentBloc extends ReplayBloc<DocumentEvent, DocumentState> {
   final _historyReloadRunner = CoalescedAsyncRunner(
     delay: const Duration(milliseconds: 50),
   );
+  final _preloadedPages =
+      <String, ({int length, int checksum, DocumentPage page})>{};
+  final _preloadingPages = <String>{};
+  int _preloadGeneration = 0;
+  static const _maxPreloadedPages = 4;
   EditorController? _editorController;
   AssetService? _assetService;
+
+  static int _rawPageChecksum(Uint8List bytes) {
+    final len = bytes.length;
+    if (len == 0) return 0;
+    var hash = len * 31;
+    final step = max(1, len ~/ 32);
+    for (var i = 0; i < len; i += step) {
+      hash = ((hash * 37) ^ bytes[i]) & 0x3FFFFFFF;
+    }
+    hash = ((hash * 37) ^ bytes[len - 1]) & 0x3FFFFFFF;
+    return hash;
+  }
+
+  void _invalidatePreloadedPages([String? pageName]) {
+    if (pageName != null) {
+      _preloadedPages.remove(pageName);
+      return;
+    }
+    _preloadGeneration++;
+    _preloadedPages.clear();
+    _preloadingPages.clear();
+  }
+
+  void _cachePreloadedPage(
+    String pageName,
+    Uint8List rawBytes,
+    DocumentPage page,
+  ) {
+    _preloadedPages.remove(pageName);
+    _preloadedPages[pageName] = (
+      length: rawBytes.length,
+      checksum: _rawPageChecksum(rawBytes),
+      page: page,
+    );
+    while (_preloadedPages.length > _maxPreloadedPages) {
+      _preloadedPages.remove(_preloadedPages.keys.first);
+    }
+  }
+
+  DocumentPage? _takePreloadedPage(String pageName, Uint8List rawBytes) {
+    final cached = _preloadedPages[pageName];
+    if (cached == null) return null;
+    if (cached.length == rawBytes.length &&
+        cached.checksum == _rawPageChecksum(rawBytes)) {
+      _preloadedPages.remove(pageName);
+      return cached.page;
+    }
+    _preloadedPages.remove(pageName);
+    return null;
+  }
+
+  void _scheduleAdjacentPagePreload() {
+    final current = state;
+    if (isClosed || current is! DocumentLoadSuccess) return;
+    final pages = current.data.getPages(true);
+    if (pages.length <= 1) return;
+    final idx = pages.indexOf(current.pageName);
+    if (idx < 0) return;
+    final candidates = <String>[
+      if (idx + 1 < pages.length) pages[idx + 1],
+      if (idx - 1 >= 0) pages[idx - 1],
+    ];
+    final generation = _preloadGeneration;
+    for (final target in candidates) {
+      if (_preloadingPages.contains(target)) continue;
+      final raw = current.data.getRawPage(target);
+      if (raw == null) continue;
+      final checksum = _rawPageChecksum(raw);
+      final existing = _preloadedPages[target];
+      if (existing != null &&
+          existing.length == raw.length &&
+          existing.checksum == checksum) {
+        continue;
+      }
+      _preloadingPages.add(target);
+      unawaited(
+        (kIsWeb ? Future.value(_decodePage(raw)) : compute(_decodePage, raw))
+            .then((decoded) {
+              if (!isClosed &&
+                  generation == _preloadGeneration &&
+                  decoded != null) {
+                _cachePreloadedPage(target, raw, decoded);
+              }
+            })
+            .catchError((_) {})
+            .whenComplete(() => _preloadingPages.remove(target)),
+      );
+    }
+  }
 
   DocumentLoadSuccess? _getPageState(String? pageName) {
     final current = state;
     if (current is! DocumentLoadSuccess) return null;
     if (pageName == null || pageName == current.pageName) return current;
+    _invalidatePreloadedPages(pageName);
     final page = current.data.getPage(pageName);
     if (page == null) return null;
     return current.copyWith(
@@ -322,6 +417,7 @@ class DocumentBloc extends ReplayBloc<DocumentEvent, DocumentState> {
           addNumber: details.addNumber,
         );
       }
+      _invalidatePreloadedPages();
       _saveState(
         emit,
         state: current.copyWith(
@@ -346,14 +442,21 @@ class DocumentBloc extends ReplayBloc<DocumentEvent, DocumentState> {
       }
       final rawPage = current.data.getRawPage(event.pageName);
       if (rawPage == null) return;
+      final preloadedPage = _takePreloadedPage(event.pageName, rawPage);
       final currentRawPage = current.data.getRawPage(current.pageName);
       final useBackgroundEncode =
           (currentRawPage?.length ?? 0) >= _pageComputeThreshold ||
           current.page.content.length >= 100;
-      final useBackgroundDecode = rawPage.length >= _pageComputeThreshold;
+      final useBackgroundDecode =
+          preloadedPage == null && rawPage.length >= _pageComputeThreshold;
       late final Uint8List encodedPage;
       late final DocumentPage? page;
-      if (useBackgroundEncode || useBackgroundDecode) {
+      if (preloadedPage != null) {
+        encodedPage = useBackgroundEncode
+            ? await compute(_encodePage, current.page)
+            : _encodePage(current.page);
+        page = preloadedPage;
+      } else if (useBackgroundEncode || useBackgroundDecode) {
         final results = await Future.wait<Object?>([
           useBackgroundEncode
               ? compute(_encodePage, current.page)
@@ -369,6 +472,7 @@ class DocumentBloc extends ReplayBloc<DocumentEvent, DocumentState> {
         page = _decodePage(rawPage);
       }
       if (page == null || emit.isDone) return;
+      _cachePreloadedPage(current.pageName, encodedPage, current.page);
       final data = current.data.setRawPage(encodedPage, current.pageName).$1;
       await _saveState(
         emit,
@@ -390,11 +494,13 @@ class DocumentBloc extends ReplayBloc<DocumentEvent, DocumentState> {
         if (latest is DocumentLoadSuccess) {
           await latest.assetService.removeUnusedSources(latest.page);
         }
+        _scheduleAdjacentPagePreload();
       }
     }, transformer: restartable());
     on<PageReordered>((event, emit) {
       final current = state;
       if (current is! DocumentLoadSuccess) return;
+      _invalidatePreloadedPages();
       var newPageName = current.pageName;
       final renamedPages = <String, String>{};
       final newData = current.data.reorderPage(event.page, event.newIndex, (
@@ -415,6 +521,7 @@ class DocumentBloc extends ReplayBloc<DocumentEvent, DocumentState> {
     on<PageRenamed>((event, emit) {
       final current = state;
       if (current is! DocumentLoadSuccess) return;
+      _invalidatePreloadedPages();
       final (newData, newPageName) = current.data.renamePage(
         event.oldName,
         event.newName,
@@ -436,6 +543,7 @@ class DocumentBloc extends ReplayBloc<DocumentEvent, DocumentState> {
     on<PageRemoved>((event, emit) {
       final current = state;
       if (current is! DocumentLoadSuccess) return;
+      _invalidatePreloadedPages();
       final newData = current.data.removePage(event.page);
 
       String newPageName = current.pageName;
@@ -2134,6 +2242,7 @@ class DocumentBloc extends ReplayBloc<DocumentEvent, DocumentState> {
     }
     await cubit.rendererCubit.loadElements(cubit, current);
     await cubit.init(this);
+    _scheduleAdjacentPagePreload();
   }
 
   Future<void> reload() async {
@@ -2246,6 +2355,24 @@ class DocumentBloc extends ReplayBloc<DocumentEvent, DocumentState> {
     await save(force: true);
   }
 
+  void updateCustomAssets({
+    Map<String, Uint8List> set = const {},
+    List<String> remove = const [],
+  }) {
+    final current = state;
+    if (current is! DocumentLoadSuccess || isClosed) return;
+    if (!(embedding?.editable ?? true)) return;
+    var data = current.data;
+    for (final entry in set.entries) {
+      data = data.setAsset(entry.key, entry.value);
+    }
+    if (remove.isNotEmpty) {
+      data = data.removeAssets(remove);
+    }
+    emit(current.copyWith(data: data));
+    editorController.markDocumentChanged(this);
+  }
+
   void _scheduleHistoryReload() =>
       unawaited(_historyReloadRunner.schedule(reload));
 
@@ -2308,6 +2435,7 @@ class DocumentBloc extends ReplayBloc<DocumentEvent, DocumentState> {
 
   @override
   Future<void> close() async {
+    _invalidatePreloadedPages();
     await _historyReloadRunner.disposeAndWait();
     clearHistory();
     final currentState = state;
@@ -2503,6 +2631,7 @@ class DocumentBloc extends ReplayBloc<DocumentEvent, DocumentState> {
   }
 
   void _onHistoryRestored(DocumentState previous) {
+    _invalidatePreloadedPages();
     final controller = _editorController;
     if (identical(previous, state) || controller == null) return;
     controller.toolCubit.state.handler.onDocumentRestored(this);

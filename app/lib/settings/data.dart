@@ -416,7 +416,14 @@ Future<void> exportData(BuildContext context) async {
 
                           if (context.mounted) {
                             Navigator.of(context).pop();
-                            exportZip(context, bytes);
+                            await exportFile(
+                              context: context,
+                              bytes: bytes,
+                              mimeType: 'application/zip',
+                              uniformTypeIdentifier: 'public.zip-archive',
+                              fileName: backupFileName(DateTime.now()),
+                              label: localizations.exportAllFiles,
+                            );
                           }
                         } catch (e) {
                           if (context.mounted) {
@@ -443,6 +450,147 @@ Future<void> exportData(BuildContext context) async {
         },
       );
     },
+  );
+}
+
+Future<void> restoreDataFromZip(
+  BuildContext context, {
+  VoidCallback? onRestored,
+}) async {
+  final loc = AppLocalizations.of(context);
+  final file = await SystemFileDialogs.pickFile(extensions: ['zip']);
+  final bytes = await file?.readAsBytes();
+  if (bytes == null || !context.mounted) return;
+
+  bool restoreDocuments = true;
+  bool restorePacks = true;
+  bool restoreTemplates = true;
+  bool overwrite = false;
+  double? progress;
+
+  await showDialog<void>(
+    context: context,
+    barrierDismissible: false,
+    builder: (dialogContext) => StatefulBuilder(
+      builder: (dialogContext, setState) {
+        final isRestoring = progress != null;
+        return AlertDialog(
+          title: Text(loc.restoreLocalBackup),
+          content: Column(
+            mainAxisSize: .min,
+            crossAxisAlignment: .stretch,
+            children: [
+              Text(
+                loc.restoreLocalBackupDescription,
+                style: TextTheme.of(dialogContext).bodySmall,
+              ),
+              const SizedBox(height: 8),
+              CheckboxListTile(
+                title: Text(loc.files),
+                value: restoreDocuments,
+                onChanged: isRestoring
+                    ? null
+                    : (v) => setState(() => restoreDocuments = v ?? false),
+              ),
+              CheckboxListTile(
+                title: Text(loc.packs),
+                value: restorePacks,
+                onChanged: isRestoring
+                    ? null
+                    : (v) => setState(() => restorePacks = v ?? false),
+              ),
+              CheckboxListTile(
+                title: Text(loc.templates),
+                value: restoreTemplates,
+                onChanged: isRestoring
+                    ? null
+                    : (v) => setState(() => restoreTemplates = v ?? false),
+              ),
+              const Divider(),
+              SwitchListTile(
+                title: Text(loc.restoreOverwriteExisting),
+                subtitle: Text(loc.restoreOverwriteExistingHint),
+                value: overwrite,
+                onChanged: isRestoring
+                    ? null
+                    : (v) => setState(() => overwrite = v),
+              ),
+              if (isRestoring) ...[
+                const SizedBox(height: 8),
+                LinearProgressIndicator(
+                  value: progress! < 0 ? null : progress,
+                ),
+              ],
+            ],
+          ),
+          actions: [
+            TextButton(
+              onPressed: isRestoring
+                  ? null
+                  : () => Navigator.of(dialogContext).pop(),
+              child: Text(
+                MaterialLocalizations.of(dialogContext).cancelButtonLabel,
+              ),
+            ),
+            FilledButton(
+              onPressed: isRestoring
+                  ? null
+                  : () async {
+                      if (!restoreDocuments &&
+                          !restorePacks &&
+                          !restoreTemplates) {
+                        return;
+                      }
+                      setState(() => progress = -1.0);
+                      try {
+                        final fs = context.read<ButterflyFileSystem>();
+                        final result = await restoreButterflyDataArchive(
+                          fs,
+                          bytes,
+                          restoreDocuments: restoreDocuments,
+                          restorePacks: restorePacks,
+                          restoreTemplates: restoreTemplates,
+                          overwrite: overwrite,
+                          onProgress: (p) {
+                            if (dialogContext.mounted) {
+                              setState(() => progress = p);
+                            }
+                          },
+                        );
+                        onRestored?.call();
+                        if (dialogContext.mounted) {
+                          Navigator.of(dialogContext).pop();
+                        }
+                        if (context.mounted) {
+                          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                            SnackBar(
+                              content: Text(
+                                loc.restoreLocalBackupSuccess(
+                                  result.documents,
+                                  result.packs,
+                                  result.templates,
+                                ),
+                              ),
+                            ),
+                          );
+                        }
+                      } catch (e) {
+                        if (dialogContext.mounted) {
+                          setState(() => progress = null);
+                        }
+                        if (context.mounted) {
+                          ScaffoldMessenger.maybeOf(context)?.showSnackBar(
+                            SnackBar(content: Text('${loc.error}: $e')),
+                          );
+                        }
+                      }
+                    },
+              child: Text(loc.restoreNow),
+            ),
+          ],
+        );
+      },
+    ),
   );
 }
 

@@ -10,6 +10,186 @@ import 'package:lw_file_system/lw_file_system.dart';
 
 typedef BackupProgressCallback = void Function(double progress);
 
+class BackupRestoreResult {
+  final int documents;
+  final int packs;
+  final int templates;
+  final int skipped;
+
+  const BackupRestoreResult({
+    this.documents = 0,
+    this.packs = 0,
+    this.templates = 0,
+    this.skipped = 0,
+  });
+
+  int get total => documents + packs + templates;
+}
+
+bool _isUnsafeArchivePath(String rawPath) {
+  final normalized = rawPath.replaceAll('\\', '/');
+  if (normalized.isEmpty ||
+      normalized.startsWith('/') ||
+      normalized.contains('\u0000') ||
+      normalized.contains(':')) {
+    return true;
+  }
+  final segments = normalized.split('/');
+  return segments.any((s) => s == '..');
+}
+
+String _uniqueKey(Set<String> existing, String key) {
+  if (!existing.contains(key)) {
+    existing.add(key);
+    return key;
+  }
+  final dot = key.lastIndexOf('.');
+  final base = dot > 0 ? key.substring(0, dot) : key;
+  final ext = dot > 0 ? key.substring(dot) : '';
+  var i = 1;
+  while (true) {
+    final candidate = '$base ($i)$ext';
+    if (!existing.contains(candidate)) {
+      existing.add(candidate);
+      return candidate;
+    }
+    i++;
+  }
+}
+
+/// Restores documents, packs, and templates from a Butterfly ZIP backup archive.
+/// Defaults to non-destructive restore (`overwrite: false`) so existing notes are kept safe.
+Future<BackupRestoreResult> restoreButterflyDataArchive(
+  ButterflyFileSystem fileSystem,
+  Uint8List zipBytes, {
+  bool restoreDocuments = true,
+  bool restorePacks = true,
+  bool restoreTemplates = true,
+  bool overwrite = false,
+  BackupProgressCallback? onProgress,
+}) async {
+  final archive = ZipDecoder().decodeBytes(zipBytes);
+  final files = archive.where((f) => f.isFile).toList();
+  for (final file in files) {
+    if (file.isSymbolicLink || _isUnsafeArchivePath(file.name)) {
+      throw FormatException('Unsafe archive entry', file.name);
+    }
+  }
+
+  final documentSystem = fileSystem.buildDocumentSystem();
+  final packSystem = fileSystem.buildPackSystem();
+  final templateSystem = fileSystem.buildTemplateSystem();
+  if (restorePacks) await packSystem.initialize();
+  if (restoreTemplates) await templateSystem.initialize();
+  final existingPackKeys = restorePacks
+      ? (await packSystem.getKeys()).toSet()
+      : <String>{};
+  final existingTemplateKeys = restoreTemplates
+      ? (await templateSystem.getKeys()).toSet()
+      : <String>{};
+
+  final total = files.isEmpty ? 1 : files.length;
+  var processed = 0;
+  var docsCount = 0;
+  var packsCount = 0;
+  var templatesCount = 0;
+  var skippedCount = 0;
+
+  onProgress?.call(0);
+
+  for (final file in files) {
+    final name = file.name.replaceAll('\\', '/');
+    final lower = name.toLowerCase();
+    final bytes = file.readBytes();
+    if (bytes == null || bytes.isEmpty) {
+      skippedCount++;
+      processed++;
+      onProgress?.call(processed / total);
+      continue;
+    }
+
+    if (name.startsWith('Packs/') && restorePacks) {
+      final key = name.substring('Packs/'.length);
+      if (key.isNotEmpty && !key.contains('/')) {
+        try {
+          final data = NoteData.fromData(bytes);
+          if (overwrite && existingPackKeys.contains(key)) {
+            await packSystem.updateFile(key, data);
+          } else {
+            final targetKey = _uniqueKey(existingPackKeys, key);
+            await packSystem.createFile(targetKey, data);
+          }
+          packsCount++;
+        } catch (_) {
+          skippedCount++;
+        }
+      } else {
+        skippedCount++;
+      }
+    } else if (name.startsWith('Templates/') && restoreTemplates) {
+      final key = name.substring('Templates/'.length);
+      if (key.isNotEmpty && !key.contains('/')) {
+        try {
+          final data = NoteData.fromData(bytes);
+          if (overwrite && existingTemplateKeys.contains(key)) {
+            await templateSystem.updateFile(key, data);
+          } else {
+            final targetKey = _uniqueKey(existingTemplateKeys, key);
+            await templateSystem.createFile(targetKey, data);
+          }
+          templatesCount++;
+        } catch (_) {
+          skippedCount++;
+        }
+      } else {
+        skippedCount++;
+      }
+    } else if (restoreDocuments &&
+        (name.startsWith('Documents/') ||
+            lower.endsWith('.bfly') ||
+            lower.endsWith('.tbfly'))) {
+      final relPath = name.startsWith('Documents/')
+          ? name.substring('Documents/'.length)
+          : name;
+      if (relPath.isNotEmpty &&
+          (lower.endsWith('.bfly') || lower.endsWith('.tbfly'))) {
+        try {
+          final noteFile = NoteFile(bytes);
+          if (overwrite) {
+            await documentSystem.deleteAsset(relPath);
+            await documentSystem.createFile(relPath, noteFile);
+          } else {
+            final targetPath = await documentSystem.findAvailableName(relPath);
+            await documentSystem.createFile(targetPath, noteFile);
+          }
+          docsCount++;
+        } catch (_) {
+          skippedCount++;
+        }
+      } else {
+        skippedCount++;
+      }
+    } else {
+      skippedCount++;
+    }
+
+    processed++;
+    onProgress?.call(processed / total);
+  }
+
+  if (packsCount > 0) {
+    fileSystem.invalidateToolPresets();
+  }
+  fileSystem.notifyDocumentClosed();
+  onProgress?.call(1.0);
+  return BackupRestoreResult(
+    documents: docsCount,
+    packs: packsCount,
+    templates: templatesCount,
+    skipped: skippedCount,
+  );
+}
+
 bool isBackupDue(DateTime? lastBackup, DateTime now, Duration interval) {
   if (lastBackup == null) return true;
   return !lastBackup.add(interval).isAfter(now);
