@@ -4,6 +4,7 @@ import 'package:butterfly/api/file_system.dart';
 import 'package:butterfly/api/window.dart';
 import 'package:butterfly/cubits/transform.dart';
 import 'package:butterfly/helpers/actual_size.dart';
+import 'package:butterfly/helpers/app_locale.dart';
 import 'package:butterfly_api/butterfly_api.dart';
 import 'package:collection/collection.dart';
 import 'package:flutter/foundation.dart';
@@ -1124,13 +1125,11 @@ sealed class ButterflySettings with _$ButterflySettings, LeapSettings {
   }
 
   Locale? get locale {
-    if (localeTag.isEmpty) {
+    final normalized = normalizeConfiguredLocaleTag(localeTag);
+    if (normalized.isEmpty) {
       return null;
     }
-    if (localeTag.contains('-')) {
-      return Locale(localeTag.split('-')[0], localeTag.split('-')[1]);
-    }
-    return Locale(localeTag);
+    return parseLocaleTag(normalized);
   }
 
   List<String> getRemoteIdentifiers() {

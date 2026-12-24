@@ -29,6 +29,7 @@ import 'package:talker_flutter/talker_flutter.dart';
 
 import 'cubits/settings.dart';
 import 'embed/embedding.dart';
+import 'helpers/app_locale.dart';
 import 'settings/home.dart';
 import 'setup.dart' if (dart.library.js_interop) 'setup_web.dart';
 import 'theme.dart';
@@ -117,7 +118,7 @@ Future<void> main([List<String> args = const []]) async {
 
 const kUnsupportedLanguages = [];
 
-List<Locale> getLocales() => AppLocalizations.supportedLocales;
+List<Locale> getLocales() => kSupportedAppLocales;
 
 class ButterflyApp extends StatelessWidget {
   final String initialLocation;
@@ -340,7 +341,12 @@ class ButterflyApp extends StatelessWidget {
       builder: (context, state) => MaterialApp.router(
         debugShowCheckedModeBanner: debugShowCheckedModeBanner,
         locale: state.locale,
-        title: applicationName,
+        localeListResolutionCallback: (locales, supportedLocales) =>
+            resolveAppLocale(
+              configuredLocaleTag: state.localeTag,
+              systemLocales: locales,
+            ),
+        onGenerateTitle: (context) => localizedApplicationName(context),
         restorationScopeId: 'app',
         routeInformationProvider: _router.routeInformationProvider,
         routeInformationParser: _router.routeInformationParser,

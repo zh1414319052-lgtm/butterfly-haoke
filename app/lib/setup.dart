@@ -6,6 +6,7 @@ import 'package:material_leap/material_leap.dart';
 import 'package:pdfrx/pdfrx.dart';
 import 'package:window_manager/window_manager.dart';
 
+import 'helpers/app_locale.dart';
 import 'main.dart';
 
 Future<void> setup({required bool nativeTitleBar}) async {
@@ -14,7 +15,9 @@ Future<void> setup({required bool nativeTitleBar}) async {
     final window = WindowManager.instance.getCurrent();
     if (window != null) {
       window.minimumSize = const Size(410, 300).toNative();
-      window.title = applicationName;
+      window.title = localizedApplicationNameForLocale(
+        resolvePrimarySystemLocale(null),
+      );
       window.backgroundColor = Colors.transparent.toNative();
       window.isResizable = true;
       window.dispose();

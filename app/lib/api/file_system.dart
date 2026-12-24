@@ -161,6 +161,11 @@ class ButterflyFileSystem {
   final _documentCache = <String, DocumentFileSystem>{};
   final _templateCache = <String, TemplateFileSystem>{};
   final _packCache = <String, PackFileSystem>{};
+  final _userPackFilesCache =
+      <PackFileSystem, FutureOr<List<FileSystemFile<NoteData>>>>{};
+  final _coreAndUserPacksCache =
+      <PackFileSystem, FutureOr<List<(String, NoteData)>>>{};
+  int _packCacheGeneration = 0;
   final _toolPresetCache =
       <PackFileSystem, Map<PackAssetLocation, FutureOr<Tool?>>>{};
   final _toolPresetPackNames = <PackFileSystem, Map<String, String>>{};
@@ -525,43 +530,109 @@ class ButterflyFileSystem {
     return null;
   }
 
+  Future<List<FileSystemFile<NoteData>>> getUserPackFiles([
+    ExternalStorage? storage,
+  ]) {
+    if (storage?.paths[_packConfig.currentPathVariant] == '') {
+      return Future.value(const []);
+    }
+    final system = buildPackSystem(storage);
+    final cached = _userPackFilesCache[system];
+    if (cached != null) {
+      return cached is Future<List<FileSystemFile<NoteData>>>
+          ? cached
+          : Future.value(cached);
+    }
+    final generation = _packCacheGeneration;
+    late final Future<List<FileSystemFile<NoteData>>> loading;
+    loading = () async {
+      await system.initialize();
+      final files = List<FileSystemFile<NoteData>>.unmodifiable(
+        await system.getFiles(),
+      );
+      if (generation == _packCacheGeneration &&
+          identical(_userPackFilesCache[system], loading)) {
+        _userPackFilesCache[system] = files;
+      }
+      return files;
+    }().catchError((Object error, StackTrace stack) {
+      if (identical(_userPackFilesCache[system], loading)) {
+        _userPackFilesCache.remove(system);
+      }
+      Error.throwWithStackTrace(error, stack);
+    });
+    _userPackFilesCache[system] = loading;
+    return loading;
+  }
+
+  Future<List<FileSystemFile<NoteData>>> getDefaultUserPackFiles() =>
+      getUserPackFiles(settingsCubit.state.getDefaultRemote());
+
   Future<List<(String, NoteData)>> getCoreAndUserPacks([
     ExternalStorage? storage,
   ]) async {
-    final corePack = await DocumentDefaults.getCorePack();
-    NoteData createUserCorePack() {
-      var pack = NoteData(Archive(), parent: corePack);
-      final metadata = corePack.getMetadata();
-      if (metadata != null) {
-        pack = pack.setMetadata(metadata);
+    final isDisabled = storage?.paths[_packConfig.currentPathVariant] == '';
+    final system = isDisabled ? null : buildPackSystem(storage);
+    if (system != null) {
+      final cached = _coreAndUserPacksCache[system];
+      if (cached != null) {
+        return cached;
       }
-      return pack;
     }
+    final generation = _packCacheGeneration;
+    late final Future<List<(String, NoteData)>> loading;
+    loading = () async {
+      final corePack = await DocumentDefaults.getCorePack();
+      NoteData createUserCorePack() {
+        var pack = NoteData(Archive(), parent: corePack);
+        final metadata = corePack.getMetadata();
+        if (metadata != null) {
+          pack = pack.setMetadata(metadata);
+        }
+        return pack;
+      }
 
-    final system = buildPackSystem(storage);
-    await system.initialize();
-    final files = await system.getFiles();
-    final packs = <(String, NoteData)>[];
-    (String, NoteData)? userCorePack;
-    for (final file in files) {
-      final pack = file.data!;
-      final item = (file.pathWithoutLeadingSlash, pack);
-      if (item.$1 == kCorePackFileName) {
-        userCorePack = (
-          item.$1,
-          NoteData(
-            DocumentDefaults.migrateCoreToolPresets(pack).archive,
-            parent: corePack,
-          ),
-        );
-      } else {
-        packs.add(item);
+      final files = isDisabled
+          ? const <FileSystemFile<NoteData>>[]
+          : await getUserPackFiles(storage);
+      final packs = <(String, NoteData)>[];
+      (String, NoteData)? userCorePack;
+      for (final file in files) {
+        final pack = file.data!;
+        final item = (file.pathWithoutLeadingSlash, pack);
+        if (item.$1 == kCorePackFileName) {
+          userCorePack = (
+            item.$1,
+            NoteData(
+              DocumentDefaults.migrateCoreToolPresets(pack).archive,
+              parent: corePack,
+            ),
+          );
+        } else {
+          packs.add(item);
+        }
       }
+      final result = List<(String, NoteData)>.unmodifiable([
+        userCorePack ?? (kCorePackFileName, createUserCorePack()),
+        ...packs,
+      ]);
+      if (system != null &&
+          generation == _packCacheGeneration &&
+          identical(_coreAndUserPacksCache[system], loading)) {
+        _coreAndUserPacksCache[system] = result;
+      }
+      return result;
+    }().catchError((Object error, StackTrace stack) {
+      if (system != null &&
+          identical(_coreAndUserPacksCache[system], loading)) {
+        _coreAndUserPacksCache.remove(system);
+      }
+      Error.throwWithStackTrace(error, stack);
+    });
+    if (system != null) {
+      _coreAndUserPacksCache[system] = loading;
     }
-    return [
-      userCorePack ?? (kCorePackFileName, createUserCorePack()),
-      ...packs,
-    ];
+    return loading;
   }
 
   Future<PackItem<text.TextStyleSheet>?> findDefaultStyleSheet([
@@ -637,7 +708,22 @@ class ButterflyFileSystem {
     );
   }
 
+  void invalidatePacks([ExternalStorage? storage]) {
+    _packCacheGeneration++;
+    if (storage == null) {
+      _userPackFilesCache.clear();
+      _coreAndUserPacksCache.clear();
+    } else {
+      final cachedSystem = _packCache[_cacheKey(storage)];
+      if (cachedSystem != null) {
+        _userPackFilesCache.remove(cachedSystem);
+        _coreAndUserPacksCache.remove(cachedSystem);
+      }
+    }
+  }
+
   void invalidateToolPresets() {
+    invalidatePacks();
     _toolPresetCache.clear();
     _toolPresetPackNames.clear();
   }

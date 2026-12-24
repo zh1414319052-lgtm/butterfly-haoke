@@ -6,6 +6,7 @@ import 'package:butterfly/api/file_system.dart';
 import 'package:butterfly/api/open.dart';
 import 'package:butterfly/cubits/settings.dart';
 import 'package:butterfly/dialogs/template.dart';
+import 'package:butterfly/helpers/app_locale.dart';
 import 'package:butterfly/models/defaults.dart';
 import 'package:butterfly/settings/home.dart';
 import 'package:butterfly/views/files/card.dart';
@@ -94,14 +95,14 @@ class _HomePageState extends State<HomePage> {
                   ? Column(
                       crossAxisAlignment: .start,
                       children: [
-                        Text(shortApplicationName),
+                        Text(localizedShortApplicationName(context)),
                         Text(
                           applicationVersionName,
                           style: TextTheme.of(context).labelMedium,
                         ),
                       ],
                     )
-                  : Text(applicationName),
+                  : Text(localizedApplicationName(context)),
               onlyShowOnDesktop: showBanner && isDesktop,
               actions: [
                 if (isMobile || !showBanner) ...[

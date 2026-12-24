@@ -94,7 +94,7 @@ final _personalizationSettingsPage = SettingsLeapPage<ButterflySettings>(
                     _localeName(context, locale.toLanguageTag()),
               ),
           ],
-          read: (state) => state.localeTag,
+          read: (state) => normalizeConfiguredLocaleTag(state.localeTag),
           write: (context, value) {
             final locale = value.isEmpty
                 ? null
@@ -166,6 +166,10 @@ final _personalizationSettingsPage = SettingsLeapPage<ButterflySettings>(
   },
 );
 
-String _localeName(BuildContext context, String locale) => locale.isNotEmpty
-    ? LocaleNames.of(context)?.nameOf(locale.replaceAll('-', '_')) ?? locale
-    : AppLocalizations.of(context).systemLocale;
+String _localeName(BuildContext context, String locale) {
+  if (locale.isEmpty) return AppLocalizations.of(context).systemLocale;
+  final primary = primaryLanguageSubtag(locale);
+  if (primary == 'zh') return '简体中文';
+  if (primary == 'en') return 'English';
+  return LocaleNames.of(context)?.nameOf(locale.replaceAll('-', '_')) ?? locale;
+}

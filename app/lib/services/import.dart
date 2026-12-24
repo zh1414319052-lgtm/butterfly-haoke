@@ -767,6 +767,7 @@ class ImportService(
           fileName.endsWith('.bfly') ? fileName : '$fileName.bfly',
           pack,
         );
+        getFileSystem().invalidateToolPresets();
       }
     }
     return _handled();

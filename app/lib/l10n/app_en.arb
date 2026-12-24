@@ -549,8 +549,12 @@
   "@pdfImportSelectionCount": {
     "description": "Number of selected pages out of the total in the PDF import dialog",
     "placeholders": {
-      "selected": { "type": "int" },
-      "total": { "type": "int" }
+      "selected": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "pdfImportCreateExportPreset": "Create export preset",
@@ -1001,7 +1005,9 @@
   "transitionDurationValue": "{seconds}s transition",
   "@transitionDurationValue": {
     "placeholders": {
-      "seconds": {"type": "String"}
+      "seconds": {
+        "type": "String"
+      }
     }
   },
   "configureKeyframe": "Configure keyframe",
@@ -1013,27 +1019,39 @@
   "frameValue": "Frame {frame}",
   "@frameValue": {
     "placeholders": {
-      "frame": {"type": "int"}
+      "frame": {
+        "type": "int"
+      }
     }
   },
   "keyframeAtFrame": "Keyframe · Frame {frame}",
   "@keyframeAtFrame": {
     "placeholders": {
-      "frame": {"type": "int"}
+      "frame": {
+        "type": "int"
+      }
     }
   },
   "slideAtFrame": "Slide {slide} · Frame {frame}",
   "@slideAtFrame": {
     "placeholders": {
-      "slide": {"type": "int"},
-      "frame": {"type": "int"}
+      "slide": {
+        "type": "int"
+      },
+      "frame": {
+        "type": "int"
+      }
     }
   },
   "slideOf": "Slide {current} of {total}",
   "@slideOf": {
     "placeholders": {
-      "current": {"type": "int"},
-      "total": {"type": "int"}
+      "current": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
     }
   },
   "selectAsset": "Select asset",
@@ -1814,5 +1832,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "haokeTools": "Haoke Tools",
+  "haokeToolsSubtitle": "Visit haoke.org for community-optimized builds and updates",
+  "haokeCommunityBuild": "Community-enhanced build based on Linwood Butterfly (AGPL-3.0)",
+  "openLinkFailed": "Could not open link"
 }

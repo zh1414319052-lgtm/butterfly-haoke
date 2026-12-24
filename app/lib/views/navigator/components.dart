@@ -21,13 +21,13 @@ class ComponentsView extends StatefulWidget {
 class _ComponentsViewState extends State<ComponentsView> {
   final TextEditingController _searchController = .new();
   final List<String> selectedPacks = [];
-  late final PackFileSystem _packSystem;
+  late final ButterflyFileSystem _fileSystem;
   Future<List<PackItem<ButterflyComponent>>>? _componentsFuture;
 
   @override
   void initState() {
     super.initState();
-    _packSystem = context.read<ButterflyFileSystem>().buildDefaultPackSystem();
+    _fileSystem = context.read<ButterflyFileSystem>();
     _componentsFuture = _getComponents();
     _searchController.addListener(() {
       setState(() {});
@@ -35,7 +35,7 @@ class _ComponentsViewState extends State<ComponentsView> {
   }
 
   Future<List<PackItem<ButterflyComponent>>> _getComponents() async {
-    final files = await _packSystem.getFiles();
+    final files = await _fileSystem.getDefaultUserPackFiles();
     final packComponents = <PackItem<ButterflyComponent>>[];
     for (final file in files) {
       final pack = file.data!;
@@ -65,11 +65,19 @@ class _ComponentsViewState extends State<ComponentsView> {
           for (final item in allComponents)
             item.namespace: getPackDisplayName(item.pack, item.namespace),
         };
+        final searchText = _searchController.text.trim().toLowerCase();
         final components = allComponents
-            .where(
-              (e) =>
-                  selectedPacks.isEmpty || selectedPacks.contains(e.namespace),
-            )
+            .where((e) {
+              if (selectedPacks.isNotEmpty &&
+                  !selectedPacks.contains(e.namespace)) {
+                return false;
+              }
+              if (searchText.isEmpty) return true;
+              final packName =
+                  packs[e.namespace]?.toLowerCase() ?? e.namespace.toLowerCase();
+              return e.key.toLowerCase().contains(searchText) ||
+                  packName.contains(searchText);
+            })
             .toList();
         return BlocBuilder<ToolCubit, ToolRuntimeState>(
           buildWhen: (previous, current) =>
@@ -109,32 +117,35 @@ class _ComponentsViewState extends State<ComponentsView> {
                 Expanded(
                   child: Material(
                     type: .transparency,
-                    child: Wrap(
-                      children: components.nonNulls.map((e) {
-                        final named = e.toNamed();
-                        return ComponentCard(
-                          component: e.item,
-                          name: e.key,
-                          selected:
-                              handler is StampHandler &&
-                              handler.data.component == named,
-                          key: ValueKey((e.namespace, e.key)),
-                          onTap: () async {
-                            final controller = context.read<EditorController>();
-                            final selectedHandler = await controller.toolCubit
-                                .changeTemporaryHandler(
-                                  context,
-                                  controller,
-                                  StampTool(component: named),
-                                  temporaryState:
-                                      TemporaryState.removeAfterRelease,
-                                );
-                            if (selectedHandler != null && mounted) {
-                              widget.onNavigate?.call();
-                            }
-                          },
-                        );
-                      }).toList(),
+                    child: SingleChildScrollView(
+                      child: Wrap(
+                        children: components.nonNulls.map((e) {
+                          final named = e.toNamed();
+                          return ComponentCard(
+                            component: e.item,
+                            name: e.key,
+                            selected:
+                                handler is StampHandler &&
+                                handler.data.component == named,
+                            key: ValueKey((e.namespace, e.key)),
+                            onTap: () async {
+                              final controller = context
+                                  .read<EditorController>();
+                              final selectedHandler = await controller.toolCubit
+                                  .changeTemporaryHandler(
+                                    context,
+                                    controller,
+                                    StampTool(component: named),
+                                    temporaryState:
+                                        TemporaryState.removeAfterRelease,
+                                  );
+                              if (selectedHandler != null && mounted) {
+                                widget.onNavigate?.call();
+                              }
+                            },
+                          );
+                        }).toList(),
+                      ),
                     ),
                   ),
                 ),

@@ -100,9 +100,8 @@ class _BundledPacksDialogState extends State<BundledPacksDialog> {
                       ],
                     ),
                     onTap: () async {
-                      final packSystem = context
-                          .read<ButterflyFileSystem>()
-                          .buildDefaultPackSystem();
+                      final fileSystem = context.read<ButterflyFileSystem>();
+                      final packSystem = fileSystem.buildDefaultPackSystem();
                       final metadata = pack?.getMetadata();
                       if (pack == null || metadata == null) return;
                       final result = await showDialog(
@@ -116,6 +115,7 @@ class _BundledPacksDialogState extends State<BundledPacksDialog> {
                         name: name,
                         suffix: '.bfly',
                       );
+                      fileSystem.invalidateToolPresets();
                       widget.onRefresh?.call();
                     },
                     trailing: IconButton(

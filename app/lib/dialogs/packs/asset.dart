@@ -42,7 +42,7 @@ class _AssetDialogState extends State<AssetDialog> {
   }
 
   Future<List<FileSystemFile<NoteData>>> _getPacks() =>
-      _packSystem.initialize().then((_) => _packSystem.getFiles());
+      _fileSystem.getUserPackFiles(_packSystem.storage);
 
   Future<void> _createPack() async {
     final pack = await showDialog<NoteData>(
@@ -54,7 +54,7 @@ class _AssetDialogState extends State<AssetDialog> {
       pack,
       storage: _packSystem.storage,
     );
-    final packs = await _packSystem.getFiles();
+    final packs = await _fileSystem.getUserPackFiles(_packSystem.storage);
     if (!mounted) return;
     setState(() {
       _pack = createdPath;
@@ -153,9 +153,8 @@ Future<void> addToPack(
   List<PadElement> elements,
   Rect rect,
 ) async {
-  final packSystem = context
-      .read<ButterflyFileSystem>()
-      .buildDefaultPackSystem();
+  final fileSystem = context.read<ButterflyFileSystem>();
+  final packSystem = fileSystem.buildDefaultPackSystem();
   final state = bloc.state;
   if (state is! DocumentLoadSuccess) return;
   final result = await showDialog<PackAssetLocation>(
@@ -219,4 +218,5 @@ Future<void> addToPack(
     ButterflyComponent(elements: transformed, thumbnail: thumbnail),
   );
   await packSystem.updateFile(result.namespace, pack);
+  fileSystem.invalidateToolPresets();
 }

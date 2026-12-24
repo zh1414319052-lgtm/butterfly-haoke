@@ -33,22 +33,23 @@ android {
         targetCompatibility = JavaVersion.VERSION_17
     }
 
+    val isHaokeQa =
+        (findProperty("haokeQa")?.toString()?.toBoolean() == true) ||
+            (System.getenv("HAOKE_QA")?.toBoolean() == true) ||
+            flutter.versionName.endsWith("-qa")
     flavorDimensions += "default"
     productFlavors {
         create("production") {
             dimension = "default"
-            applicationIdSuffix = ""
-            manifestPlaceholders["appName"] = "Butterfly"
+            applicationIdSuffix = if (isHaokeQa) ".qa" else ""
         }
         create("development") {
             dimension = "default"
-            applicationIdSuffix = ""
-            manifestPlaceholders["appName"] = "Butterfly Nightly"
+            applicationIdSuffix = if (isHaokeQa) ".qa" else ""
         }
         create("nightly") {
             dimension = "default"
-            applicationIdSuffix = ".nightly"
-            manifestPlaceholders["appName"] = "Butterfly Nightly"
+            applicationIdSuffix = if (isHaokeQa) ".nightly.qa" else ".nightly"
         }
     }
 

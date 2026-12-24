@@ -24,7 +24,7 @@
   },
   "off": "关闭",
   "canvas": "画布",
-  "interface": "接口",
+  "interface": "界面",
   "@view": {
     "description": "View mode or menu"
   },
@@ -41,25 +41,25 @@
   "@zoom": {
     "description": "Zoom action or level"
   },
-  "zoomIn": "缩放",
-  "zoomOut": "缩放",
+  "zoomIn": "放大",
+  "zoomOut": "缩小",
   "resetZoom": "重置缩放",
   "calibratedZoom": "校准缩放",
-  "calibratedZoomDescription": "使用您的显示校准使100%的缩放匹配文档的打印大小。",
+  "calibratedZoomDescription": "使用显示校准，使 100% 缩放与文档实际打印尺寸一致。",
   "calibrateDisplay": "校准显示",
-  "displayCalibrationDescription": "用标尺测量两个终点之间的线，并将其长度输入毫米以校准此显示。 更改显示或缩放后再次校准。",
+  "displayCalibrationDescription": "用直尺测量两个端点之间线段的长度，并以毫米为单位输入以校准当前屏幕。更换屏幕或调整缩放后请重新校准。",
   "measuredLength": "测量长度",
-  "displayCalibrationInvalid": "在支持的缩放范围内输入一个正长度。",
-  "displayCalibrationQuestion": "您想如何校准您的显示？",
+  "displayCalibrationInvalid": "请输入支持缩放范围内的正数长度。",
+  "displayCalibrationQuestion": "您希望如何校准当前屏幕？",
   "matchKnownLength": "匹配已知长度",
   "measureReference": "测量直线",
   "enterDisplayData": "输入显示数据",
-  "displayCalibrationAdjustDescription": "设置一个已知的长度，然后调整直线，直到其最终标记与你的标尺或参考对象相匹配的距离。 如果不适合屏幕，使用较短的长度。",
+  "displayCalibrationAdjustDescription": "先设置已知长度，再调整线段，使其两端标记之间的距离与直尺或参照物相符。若超出屏幕请使用较短的长度。",
   "knownLength": "已知长度",
-  "displayCalibrationDataDescription": "输入您显示的物理像素密度。自动检测到当前视图的设备像素比率。",
+  "displayCalibrationDataDescription": "输入当前屏幕的物理像素密度（PPI）。系统会自动检测当前视图的设备像素比。",
   "physicalPixelDensity": "物理像素密度",
   "devicePixelRatio": "设备像素比率",
-  "displayCalibrationSettingsDescription": "匹配一个已知的长度，测量引用或输入 PPI 。保存此显示和缩放。更改显示后重整。",
+  "displayCalibrationSettingsDescription": "通过匹配已知长度、测量参考线段或输入 PPI 进行校准。结果会按当前屏幕和缩放保存，更换屏幕后请重新校准。",
   "strokeWidth": "笔画宽度",
   "strokeStyle": "笔画样式",
   "dashLength": "虚线长度",
@@ -88,7 +88,7 @@
   "reallyDelete": "您真的想要删除这个项目吗？",
   "no": "否",
   "yes": "是",
-  "undo": "撤消",
+  "undo": "撤销",
   "@undo": {
     "description": "Undo action"
   },
@@ -160,7 +160,7 @@
     "description": "Remove action"
   },
   "removeConfirm": "您真的想要删除这个吗？",
-  "resetPalette": "重设调色板",
+  "resetPalette": "重置调色板",
   "custom": "自定义",
   "@custom": {
     "description": "Custom value"
@@ -179,9 +179,9 @@
   "gradient": "渐变",
   "gradientType": "渐变类型",
   "linear": "线性",
-  "radial": "Radial",
-  "tint": "Tint",
-  "blur": "Blur",
+  "radial": "径向",
+  "tint": "色调",
+  "blur": "模糊",
   "double": "双划线",
   "dotted": "虚线",
   "dottedDark": "暗虚线",
@@ -205,7 +205,7 @@
     "description": "Share action"
   },
   "spacing": "间距",
-  "padding": "Padding",
+  "padding": "边距",
   "@padding": {
     "description": "Padding around an exported image"
   },
@@ -258,7 +258,7 @@
       }
     }
   },
-  "waypoints": "航点",
+  "waypoints": "路标",
   "origin": "始发地",
   "@origin": {
     "description": "Origin point"
@@ -273,7 +273,7 @@
   "shiftKey": "Shift",
   "altKey": "Alt",
   "copyVersion": "复制版本",
-  "input": "Input",
+  "input": "输入",
   "@input": {
     "description": "Input settings"
   },
@@ -307,7 +307,7 @@
   },
   "rename": "重命名",
   "duplicate": "创建副本",
-  "hand": "手",
+  "hand": "抓手",
   "@hand": {
     "description": "Hand tool"
   },
@@ -412,7 +412,7 @@
   "noteTitle": "注释标题",
   "fileNameHint": "无法在文件名中使用的字符被下划线替换。",
   "defaultFileName": "默认文件名",
-  "templateFileNameDescription": "Documents opened from the template picker are saved automatically with this name. Templates without a name use the default configured in Data settings. Combine your own text with {dateExample} and {timeExample}. Characters that are not allowed in file names will be rejected.",
+  "templateFileNameDescription": "从模板选择器打开的文档会自动使用此名称保存。未设置名称的模板将使用「数据」设置中的默认名称。可将自定义文本与 {dateExample} 和 {timeExample} 组合使用；文件名中不允许的字符会被拒绝。",
   "@templateFileNameDescription": {
     "placeholders": {
       "dateExample": {
@@ -432,7 +432,7 @@
   },
   "reallyReplace": "您真的想要替换模板吗？此操作不能撤消！",
   "defaultTemplate": "默认模板",
-  "insert": "Insert",
+  "insert": "插入",
   "@insert": {
     "description": "Insert action"
   },
@@ -463,7 +463,7 @@
   "@square": {
     "description": "Square shape"
   },
-  "areas": "地区",
+  "areas": "区域",
   "@areas": {
     "description": "Areas list"
   },
@@ -478,7 +478,7 @@
   "@text": {
     "description": "Text tool"
   },
-  "welcome": "",
+  "welcome": "欢迎使用林伍德蝴蝶 {codeName}",
   "@welcome": {
     "placeholders": {
       "codeName": {
@@ -487,7 +487,7 @@
       }
     }
   },
-  "welcomeContent": "一个自由和开源的绘图空间！",
+  "welcomeContent": "免费开源的无限画布笔记与手绘空间！",
   "updated": "应用程序更新到版本 {version}",
   "@updated": {
     "placeholders": {
@@ -545,7 +545,7 @@
     "description": "PDF format"
   },
   "importPdf": "导入 PDF",
-  "pdfImportSelectionCount": "{total, plural, =1{{selected}} other{{selected} {total}}}",
+  "pdfImportSelectionCount": "{total, plural, =1{已选 {selected} / 1 页} other{已选 {selected} / {total} 页}}",
   "@pdfImportSelectionCount": {
     "description": "Number of selected pages out of the total in the PDF import dialog",
     "placeholders": {
@@ -565,7 +565,7 @@
     "description": "Start action"
   },
   "noRecentFiles": "没有最近的文件",
-  "countPages": "{count,plural, =0{没有页面} =1{1页面} other{{count} pages}}",
+  "countPages": "{count,plural, =0{无页面} =1{1 页} other{{count} 页}}",
   "@countPages": {
     "placeholders": {
       "count": {
@@ -613,12 +613,12 @@
   "@url": {
     "description": "URL field"
   },
-  "webDavUrlDescription": "Copy the full WebDAV address from your storage provider. For Nextcloud, open Files settings and copy the WebDAV URL.\n\nExample: https://cloud.example.com/remote.php/dav/files/USERNAME/",
+  "webDavUrlDescription": "从您的存储服务商处复制完整的 WebDAV 地址。对于 Nextcloud，请打开「文件」设置并复制 WebDAV URL。\n\n示例：https://cloud.example.com/remote.php/dav/files/USERNAME/",
   "connectionUsernameDescription": "输入您的 WebDAV 帐户的登录名。对于以 /files/USERNAME/结尾的下一个云端URL，请使用替代USERNAME 显示的值。",
   "connectionPasswordDescription": "使用您的 WebDAV 密码或您的提供商的应用密码。 对于下一个云端，打开个人设置 -> 安全，创建一个名为Butterfly的应用程序密码并将其粘贴到这里。",
   "connectionSyncRootDescription": "保持整个文档目录的离线可用，包括其子文件夹。例如，启用此选项可以在没有互联网连接的情况下访问您的所有便笺。",
   "deleteConnection": "删除连接",
-  "deleteConnectionDescription": "Remove the connection \"{name}\" from Butterfly? Files stored in this connection will not be deleted.",
+  "deleteConnectionDescription": "确定要从 Butterfly 中移除连接“{name}”吗？此连接中存储的文件不会被删除。",
   "@deleteConnectionDescription": {
     "placeholders": {
       "name": {
@@ -631,9 +631,9 @@
   "password": "密码",
   "authenticationPassword": "验证密码",
   "documentEncryptionPassword": "文档加密密码",
-  "documentEncryptionPasswordDescription": "Choose a separate password to encrypt documents created in this connection. Use the same password on your other devices to open them. Leave empty to keep new documents unencrypted.\n\nExample: use a passphrase you can keep in your password manager.",
+  "documentEncryptionPasswordDescription": "为此连接中创建的文档设置独立加密密码。在其他设备上需使用相同密码才能打开。留空则新文档保持不加密。\n\n示例：使用可保存在密码管理器中的口令短语。",
   "documentEncryptionEnabled": "文档加密已启用",
-  "reauthenticate": "Reauthenticate",
+  "reauthenticate": "重新认证",
   "addDocumentEncryptionPassword": "添加文档加密密码",
   "changeDocumentEncryptionPassword": "更改文档加密密码",
   "webNotSupported": "网络不支持",
@@ -641,7 +641,7 @@
   "symmetric": "对齐",
   "perSide": "每面",
   "directory": "目录",
-  "connectionNameDescription": "Choose a name to recognize this connection in Butterfly. It does not rename any folders on your device or server.\n\nExample: Nextcloud.",
+  "connectionNameDescription": "为此连接设置一个便于在 Butterfly 中识别的名称，不会重命名设备或服务器上的任何文件夹。\n\n示例：Nextcloud。",
   "connectionDirectoryDescription": "在您的 WebDAV 存储库中选择一个基础文件夹，例如Butterfly。 注释默认情况下存储在其文档子文件夹中。更改高级下的子文件夹名称。",
   "localConnectionDirectoryDescription": "使用文件夹按钮选择此设备上的基本文件夹，或输入其完整路径，例如/path/to/folder或 C:\\path\\to\\folder。 注释默认情况下存储在其文档子文件夹中。更改高级下的子文件夹名称。",
   "connectionPathDescription": "选择存储此类型内容的地点。例如，文档使用基本文件夹的子文件夹。 使用基本文件夹本身，空值禁用此类型。 您也可以输入一个完整路径。对于没有基础文件夹的本地连接，每个启用类型需要一个完整路径。",
@@ -708,8 +708,8 @@
   "verticalBorder": "垂直边框",
   "rowHeight": "行高度",
   "columnWidth": "列宽度",
-  "border": "Border",
-  "circle": "圆圈",
+  "border": "边框",
+  "circle": "圆形",
   "@circle": {
     "description": "Shape type"
   },
@@ -778,8 +778,8 @@
   },
   "folderSynced": "文件夹已同步",
   "syncRootDirectory": "同步根目录",
-  "stylus": "Stylus",
-  "penOnlyInput": "Stylus only input",
+  "stylus": "触控笔",
+  "penOnlyInput": "仅触控笔输入",
   "@penOnlyInput": {
     "description": "Setting to enable stylus only input mode"
   },
@@ -796,7 +796,7 @@
   "inputGestures": "输入手势",
   "inputGesturesDescription": "让您用触摸手势移动和缩放画布，即使选择绘图工具。",
   "nativeTitleBar": "原生标题栏",
-  "mode": "Mode",
+  "mode": "模式",
   "syncMode": "同步模式",
   "connection": "连接",
   "always": "总是显示",
@@ -849,13 +849,13 @@
   "@note": {
     "description": "Note object"
   },
-  "packs": "包",
+  "packs": "素材包",
   "textures": "纹理",
   "fonts": "字体",
   "@packs": {
     "description": "Asset pack"
   },
-  "pack": "包",
+  "pack": "素材包",
   "@pack": {
     "description": "Asset pack"
   },
@@ -969,7 +969,7 @@
   },
   "noPacks": "目前没有可用的包",
   "components": "组件",
-  "waypoint": "航点",
+  "waypoint": "路标",
   "actions": "行动",
   "painters": "绘画",
   "breakingChangesTitle": "破坏性变更",
@@ -986,7 +986,7 @@
       }
     }
   },
-  "styles": "Styles",
+  "styles": "样式",
   "@styles": {
     "description": "Styles list"
   },
@@ -996,13 +996,13 @@
   "streamline": "流线化",
   "presentation": "列报内容",
   "simple": "简单的",
-  "createPresentation": "Create presentation",
+  "createPresentation": "创建演示文稿",
   "addSlide": "添加新幻灯片",
   "updateSlide": "更新幻灯片",
   "deleteSlide": "删除幻灯片",
   "transitionDuration": "过渡持续时间",
   "transitionDurationDescription": "相机移动到下一个幻灯片需要多长时间。在最后一个幻灯片上，当您添加一个新的幻灯片时会使用它。",
-  "transitionDurationValue": "{seconds}s transition",
+  "transitionDurationValue": "{seconds} 秒过渡",
   "@transitionDurationValue": {
     "placeholders": {
       "seconds": {
@@ -1010,13 +1010,13 @@
       }
     }
   },
-  "configureKeyframe": "Configure keyframe",
+  "configureKeyframe": "配置关键帧",
   "addKeyframe": "在此处添加关键帧",
   "updateKeyframe": "从当前摄像头更新",
   "deleteKeyframe": "删除关键帧",
   "markAsSlide": "标记为幻灯片",
   "removeSlideMarker": "删除幻灯片标记",
-  "frameValue": "Frame {frame}",
+  "frameValue": "第 {frame} 帧",
   "@frameValue": {
     "placeholders": {
       "frame": {
@@ -1024,7 +1024,7 @@
       }
     }
   },
-  "keyframeAtFrame": "Keyframe · Frame {frame}",
+  "keyframeAtFrame": "关键帧 · 第 {frame} 帧",
   "@keyframeAtFrame": {
     "placeholders": {
       "frame": {
@@ -1032,7 +1032,7 @@
       }
     }
   },
-  "slideAtFrame": "Slide {slide} · Frame {frame}",
+  "slideAtFrame": "幻灯片 {slide} · 第 {frame} 帧",
   "@slideAtFrame": {
     "placeholders": {
       "slide": {
@@ -1043,7 +1043,7 @@
       }
     }
   },
-  "slideOf": "Slide {current} of {total}",
+  "slideOf": "第 {current} / {total} 张幻灯片",
   "@slideOf": {
     "placeholders": {
       "current": {
@@ -1058,7 +1058,7 @@
   "clearStyle": "清除样式",
   "unknownImportType": "未知导入类型",
   "sureImportTemplate": "您确定要导入模板吗？",
-  "frame": "Frame",
+  "frame": "帧",
   "@frame": {
     "description": "Frame object"
   },
@@ -1084,10 +1084,10 @@
   "exitPresentationDescription": "按下转义键或向下滑动退出演示文稿",
   "pausePresentation": "暂停演示记录",
   "pausePresentationDescription": "点击屏幕或按空格键暂停或继续演示文稿",
-  "keyframe": "Keyframe",
+  "keyframe": "关键帧",
   "endOfPresentation": "您已经到了演示文稿的末尾。",
   "startOfPresentation": "您已经到了演示文稿的开始",
-  "palettes": "Palettes",
+  "palettes": "调色板",
   "headline": "标题 {index}",
   "@headline": {
     "placeholders": {
@@ -1128,7 +1128,7 @@
   },
   "sortBy": "排序方式",
   "location": "地点",
-  "whatsNew": "有什么新鲜事？",
+  "whatsNew": "更新日志",
   "unstar": "取消星标",
   "star": "星标",
   "goUp": "向上移动",
@@ -1168,7 +1168,7 @@
   "@pages": {
     "description": "Pages list"
   },
-  "navigator": "Navigator",
+  "navigator": "导航器",
   "arrange": "安排",
   "@arrange": {
     "description": "Arrange menu"
@@ -1193,7 +1193,7 @@
   },
   "rotateLeft": "向左旋转",
   "rotateRight": "向右旋转",
-  "spacer": "空格",
+  "spacer": "间距调整",
   "@spacer": {
     "description": "Spacer element"
   },
@@ -1254,7 +1254,7 @@
   },
   "sureClose": "您确定要关闭文档吗？",
   "thereAreUnsavedChanges": "有未保存的更改",
-  "page": "纸张",
+  "page": "页面",
   "@page": {
     "description": "Page object"
   },
@@ -1383,7 +1383,7 @@
   "@zoomControl": {
     "description": "Show zoom controls in the canvas view"
   },
-  "showThumbnails": "Show thumbnails",
+  "showThumbnails": "显示缩略图",
   "@showThumbnails": {
     "description": "Show thumbnails for notes in the file list"
   },
@@ -1498,7 +1498,7 @@
   "@other": {
     "description": "Other category"
   },
-  "countElements": "{count,plural, =0{没有元素} =1{元素} other{元素{count} 元素}}",
+  "countElements": "{count,plural, =0{无元素} =1{1 个元素} other{{count} 个元素}}",
   "@countElements": {
     "placeholders": {
       "count": {
@@ -1545,11 +1545,11 @@
     "description": "Offset property"
   },
   "end": "结束",
-  "radius": "Radius",
+  "radius": "半径",
   "focalPoint": "协调中心",
   "useOffCenterStartPoint": "使用中心以外的起始点",
-  "focal": "Focal",
-  "focalRadius": "Focal radius",
+  "focal": "焦点",
+  "focalRadius": "焦点半径",
   "colorStops": "颜色停止",
   "addStop": "添加停止",
   "positionDependent": "位置依赖关系",
@@ -1665,7 +1665,7 @@
     "description": "Two elements swap their positions"
   },
   "hideFileExtension": "隐藏文件扩展名",
-  "aspectRatioHint": "eg. 16:9 or 1.5",
+  "aspectRatioHint": "例如 16:9 或 1.5",
   "@aspectRatioHint": {
     "description": "Hint text for aspect ratio input"
   },
@@ -1708,7 +1708,7 @@
   "persistentStateCleanupInProgress": "清理中...",
   "persistentStateDefaultLocks": "默认锁定",
   "persistentStateDefaultLocksDescription": "当文档没有保存状态时应用这些锁",
-  "persistentStateCleanupFeedback": "{locations, plural, =1{清理1个存储位置} other{清理 {locations} 存储位置}}; {records, plural, =1{删除1个记录} other{删除 {records} 记录}}",
+  "persistentStateCleanupFeedback": "{locations, plural, =1{已清理 1 个存储位置} other{已清理 {locations} 个存储位置}}；{records, plural, =1{已删除 1 条记录} other{已删除 {records} 条记录}}。",
   "@persistentStateCleanupFeedback": {
     "placeholders": {
       "locations": {
@@ -1732,7 +1732,7 @@
   "smoothNavigationDescription": "在移动时通过简化画布使得画布变得更加舒适。",
   "edgePanAreaSwitchingDescription": "当你在画布边缘靠近画布时，切换到邻居地区。",
   "collaborationDescription": "允许多人实时编辑同一笔记。",
-  "verbose": "Verbose",
+  "verbose": "详细",
   "showVerboseLogsDescription": "在日志视图和控制台中包含详细的诊断消息。当出现问题时，这些消息可以帮助解答问题。",
   "bringMovedElementsToFrontDescription": "移动后将一个元素放在重叠元素上面。",
   "persistenceDocumentStatesDescription": "控制每个笔记的工作区的哪些部件，例如当前页面、缩放和选定的工具。",
@@ -1781,16 +1781,16 @@
   "rotationDisplay": "旋转显示",
   "rotationDisplayDescription": "选择旋转行出现在缩放上方的时间。这不会改变旋转手势或快捷方式。",
   "whenRotated": "旋转时",
-  "hidden": "Hidden",
+  "hidden": "隐藏",
   "rotateCanvasByDragging": "拖动画面旋转画布",
   "proportionalResizing": "比例调整大小",
   "keepAspectRatio": "保持宽高比",
   "scaleStrokeWidths": "缩放笔画宽度",
   "currentView": "当前视图",
-  "images": "Images",
+  "images": "图片",
   "exportAs": "导出为",
   "moreOptions": "更多选项",
-  "saveExportSelection": "Save current selection…",
+  "saveExportSelection": "保存当前选区…",
   "managePresets": "管理预设…",
   "addExport": "添加导出",
   "noExportItems": "添加页面或区域到导出。",
@@ -1814,7 +1814,7 @@
   "allAreasInNote": "注解中所有领域",
   "iconExportSize": "ICO 和 CUR 要求最多256像素宽度和高度。减少大小或渲染分辨率。",
   "pvrExportSize": "PVR需要两个像素尺寸的能量至少为 8 × 8 的正方形图像。",
-  "pdfExportSummary": "{count, plural, =1{1页 · 一个PDF} other{{count} 一个PDF}}",
+  "pdfExportSummary": "{count, plural, =1{1 页 · 单个 PDF} other{{count} 页 · 单个 PDF}}",
   "@pdfExportSummary": {
     "placeholders": {
       "count": {
@@ -1822,7 +1822,7 @@
       }
     }
   },
-  "imageExportSummary": "{count, plural, =1{1 {format} image} other{{count} {format} images}}",
+  "imageExportSummary": "{count, plural, =1{1 张 {format} 图片} other{{count} 张 {format} 图片}}",
   "@imageExportSummary": {
     "placeholders": {
       "count": {
@@ -1832,5 +1832,9 @@
         "type": "String"
       }
     }
-  }
+  },
+  "haokeTools": "浩科工具站",
+  "haokeToolsSubtitle": "访问 haoke.org 获取浩科软件优化版与更新动态",
+  "haokeCommunityBuild": "基于 Linwood Butterfly 开源项目的浩科社区优化版（AGPL-3.0）",
+  "openLinkFailed": "无法打开链接"
 }

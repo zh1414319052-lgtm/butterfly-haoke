@@ -40,6 +40,13 @@ final _generalSettingsPage = SettingsLeapPage<ButterflySettings>(
     'community': SettingsLeapSection(
       settings: [
         SettingsLeapActionSetting(
+          displayName: (context) => AppLocalizations.of(context).haokeTools,
+          hintBuilder: (context) =>
+              AppLocalizations.of(context).haokeToolsSubtitle,
+          icon: PhosphorIconsLight.globe,
+          onTap: (context) => _openUrlSafely(context, Uri.https('haoke.org')),
+        ),
+        SettingsLeapActionSetting(
           displayName: (context) => AppLocalizations.of(context).documentation,
           icon: PhosphorIconsLight.article,
           onTap: (context) => _openUrl(Uri.https('butterfly.linwood.dev', '')),
@@ -134,10 +141,14 @@ Widget _currentVersionSetting(BuildContext context, ButterflySettings state) {
     future: getCurrentVersion(),
     builder: (context, snapshot) {
       final currentVersion = snapshot.data ?? '?';
-      final currentVersionName = '$applicationVersionName $currentVersion';
+      final appDisplayName = localizedApplicationName(context);
+      final currentVersionName =
+          '$appDisplayName · $applicationVersionName $currentVersion\n'
+          '${AppLocalizations.of(context).haokeCommunityBuild}';
       return ListTile(
         title: Text(AppLocalizations.of(context).currentVersion),
         subtitle: Text(currentVersionName),
+        isThreeLine: true,
         onTap: () => saveToClipboard(context, currentVersion),
       );
     },
@@ -259,3 +270,20 @@ class _UpdateCheckSettingState extends State<_UpdateCheckSetting> {
 }
 
 Future<void> _openUrl(Uri uri) => launchUrl(uri, mode: .externalApplication);
+
+Future<void> _openUrlSafely(BuildContext context, Uri uri) async {
+  try {
+    final launched = await launchUrl(uri, mode: .externalApplication);
+    if (!launched && context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).openLinkFailed)),
+      );
+    }
+  } catch (_) {
+    if (context.mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(AppLocalizations.of(context).openLinkFailed)),
+      );
+    }
+  }
+}

@@ -353,7 +353,13 @@ class RemoteSync(
       return null;
     }
 
-    return remoteSystem.fullSync(conflictResolution: conflictResolution);
+    final result = await remoteSystem.fullSync(
+      conflictResolution: conflictResolution,
+    );
+    if (type == SyncFileSystemType.packs) {
+      fileSystem.invalidatePacks(storage);
+    }
+    return result;
   }
 
   /// Gets all files pending synchronization for a specific file system type.

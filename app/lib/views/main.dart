@@ -1198,7 +1198,7 @@ class _MainBody extends StatelessWidget {
       ],
     );
 
-    return Stack(
+    final content = Stack(
       children: [
         MainViewViewport(
           key: viewportKey,
@@ -1221,6 +1221,39 @@ class _MainBody extends StatelessWidget {
               : middle,
         ),
       ],
+    );
+
+    if (kIsWeb || defaultTargetPlatform != TargetPlatform.android) {
+      return content;
+    }
+
+    return BlocSelector<DocumentBloc, DocumentState, Color?>(
+      selector: (docState) {
+        if (docState is! DocumentLoaded) return null;
+        final bg = docState.page.backgrounds.firstOrNull;
+        if (bg == null) return null;
+        return bg.defaultColor.toColor();
+      },
+      builder: (context, noteBackgroundColor) {
+        final fallback = ColorScheme.of(context).surfaceDim;
+        final effectiveColor = noteBackgroundColor == null
+            ? fallback
+            : Color.alphaBlend(noteBackgroundColor, fallback);
+        final canvasBrightness = ThemeData.estimateBrightnessForColor(
+          effectiveColor,
+        );
+        final iconBrightness = canvasBrightness == Brightness.dark
+            ? Brightness.light
+            : Brightness.dark;
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: SystemUiOverlayStyle(
+            systemNavigationBarColor: effectiveColor.withValues(alpha: 0.78),
+            systemNavigationBarIconBrightness: iconBrightness,
+            systemNavigationBarContrastEnforced: true,
+          ),
+          child: content,
+        );
+      },
     );
   }
 

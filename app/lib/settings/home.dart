@@ -13,6 +13,7 @@ import 'package:butterfly/dialogs/bug_report.dart';
 import 'package:butterfly/cubits/settings.dart';
 import 'package:butterfly/dialogs/input.dart';
 import 'package:butterfly/dialogs/collaboration/options.dart';
+import 'package:butterfly/helpers/app_locale.dart';
 import 'package:butterfly/main.dart';
 import 'package:butterfly_api/butterfly_api.dart';
 import 'package:butterfly/services/document_state.dart';

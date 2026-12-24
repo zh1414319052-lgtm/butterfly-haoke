@@ -99,6 +99,7 @@ class _ColorPalettePickerDialogState extends State<ColorPalettePickerDialog> {
       pack = pack?.setPalette(name ?? location.key, palette);
       if (pack == null) return;
       await _packSystem.updateFile(location.namespace, pack);
+      _fileSystem.invalidateToolPresets();
     }
   }
 
