@@ -41,6 +41,9 @@ import 'services/font.dart';
 
 Future<void> main([List<String> args = const []]) async {
   WidgetsFlutterBinding.ensureInitialized();
+  if (!kIsWeb && Platform.isAndroid) {
+    await SystemChrome.setEnabledSystemUIMode(SystemUiMode.edgeToEdge);
+  }
   initLogger();
   await Future.wait([rotatePersistedLogs(), DeviceMemory.initialize()]);
   talker.info('App started');

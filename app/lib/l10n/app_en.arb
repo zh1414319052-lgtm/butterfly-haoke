@@ -1974,5 +1974,38 @@
   "voiceNoteStopPlayback": "Stop playback",
   "voiceNotes": "Voice notes",
   "voiceNotesDescription": "Record offline voice annotations anchored to the current canvas position and saved inside the .bfly file.",
-  "voiceNotesEmpty": "No voice notes yet"
+  "voiceNotesEmpty": "No voice notes yet",
+  "homeSubtitle": "Local Infinite Canvas",
+  "quickstartTemplatesBadge": "Templates",
+  "recentNotesTitle": "Recent Notes",
+  "recentNotesCount": "{count} notes",
+  "@recentNotesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "allFilesAction": "All files",
+  "newCanvasButton": "New canvas",
+  "recentNotesEmptyTitle": "Start your first canvas",
+  "recentNotesEmptyHint": "Tap New canvas below or pick a template above to write and draw offline.",
+  "haokeCommunityTitle": "Linwood Butterfly Haoke",
+  "haokeCommunitySubtitle": "AGPL-3.0 Community Build · Local Offline",
+  "haokeSourceCode": "Modified Source Code (GitHub)",
+  "haokeSourceCodeSubtitle": "AGPL-3.0 corresponding modified source",
+  "upstreamSourceCode": "Upstream Source Code",
+  "upstreamCheckForUpdates": "Check Upstream Version Info",
+  "haokeCheckUpdates": "Check for Haoke updates",
+  "haokeCheckUpdatesSubtitle": "Verifies signed Haoke release info only; never downloads APKs in background",
+  "haokeUpdateAvailable": "Haoke Update Available",
+  "haokeUpdateBrowserHint": "Tapping View release opens the verified Haoke release page in your external browser.",
+  "haokeUpdateIgnore": "Ignore this version",
+  "haokeUpdateLater": "Later",
+  "haokeUpdateView": "View release",
+  "haokeUpdateCurrent": "You are already on the latest Haoke release.",
+  "haokeUpdateInvalid": "Update manifest verification failed and was rejected.",
+  "haokeUpdateUnsupported": "Haoke signed update checks are not enabled for this build.",
+  "haokeUpdateIncompatible": "A newer release exists, but it is not compatible with this device.",
+  "haokeUpdateUnavailable": "Unable to reach the Haoke update service right now. Please try again later."
 }

@@ -13,7 +13,13 @@ final _generalSettingsPage = SettingsLeapPage<ButterflySettings>(
         ),
         SettingsLeapCustomSetting(
           displayName: (context) =>
-              AppLocalizations.of(context).checkForUpdates,
+              AppLocalizations.of(context).haokeCheckUpdates,
+          enabled: (context, state) => !kIsWeb && Platform.isAndroid,
+          builder: (context, state) => const HaokeUpdateTile(),
+        ),
+        SettingsLeapCustomSetting(
+          displayName: (context) =>
+              AppLocalizations.of(context).upstreamCheckForUpdates,
           enabled: (context, state) => !kIsWeb,
           builder: (context, state) => const _UpdateCheckSetting(),
         ),
@@ -44,7 +50,28 @@ final _generalSettingsPage = SettingsLeapPage<ButterflySettings>(
           hintBuilder: (context) =>
               AppLocalizations.of(context).haokeToolsSubtitle,
           icon: PhosphorIconsLight.globe,
-          onTap: (context) => _openUrlSafely(context, Uri.https('haoke.org')),
+          onTap: (context) => _openUrlSafely(
+            context,
+            Uri.https('www.haoke.org', '/software/7a318e019c7da837'),
+          ),
+        ),
+        SettingsLeapActionSetting(
+          displayName: (context) =>
+              AppLocalizations.of(context).haokeSourceCode,
+          hintBuilder: (context) =>
+              AppLocalizations.of(context).haokeSourceCodeSubtitle,
+          icon: PhosphorIconsLight.gitBranch,
+          onTap: (context) => _openUrlSafely(
+            context,
+            Uri.https('github.com', '/zh1414319052-lgtm/butterfly-haoke'),
+          ),
+        ),
+        SettingsLeapActionSetting(
+          displayName: (context) =>
+              AppLocalizations.of(context).upstreamSourceCode,
+          icon: PhosphorIconsLight.code,
+          onTap: (context) =>
+              _openUrl(Uri.https('github.com', '/LinwoodDev/Butterfly')),
         ),
         SettingsLeapActionSetting(
           displayName: (context) => AppLocalizations.of(context).documentation,
@@ -71,12 +98,6 @@ final _generalSettingsPage = SettingsLeapPage<ButterflySettings>(
           icon: PhosphorIconsLight.translate,
           onTap: (context) =>
               _openUrl(Uri.https('go.linwood.dev', 'butterfly/translate')),
-        ),
-        SettingsLeapActionSetting(
-          displayName: (context) => AppLocalizations.of(context).sourceCode,
-          icon: PhosphorIconsLight.code,
-          onTap: (context) =>
-              _openUrl(Uri.https('go.linwood.dev', 'butterfly/source')),
         ),
         SettingsLeapActionSetting(
           displayName: (context) => AppLocalizations.of(context).changelog,
@@ -203,7 +224,9 @@ class _UpdateCheckSettingState extends State<_UpdateCheckSetting> {
             }
             if (!snapshot.hasData) {
               return ListTile(
-                title: Text(AppLocalizations.of(context).checkForUpdates),
+                title: Text(
+                  AppLocalizations.of(context).upstreamCheckForUpdates,
+                ),
                 subtitle: Text(
                   AppLocalizations.of(context).checkForUpdatesWarning,
                 ),
@@ -253,12 +276,13 @@ class _UpdateCheckSettingState extends State<_UpdateCheckSetting> {
                   )
                 else if (isUpdateAvailable)
                   ListTile(
-                    title: Text(AppLocalizations.of(context).updateAvailable),
-                    subtitle: Text(AppLocalizations.of(context).updateNow),
-                    leading: const PhosphorIcon(PhosphorIconsLight.arrowRight),
-                    onTap: () => _openUrl(
-                      Uri.parse('https://butterfly.linwood.dev/downloads'),
+                    title: Text(
+                      AppLocalizations.of(context).upstreamCheckForUpdates,
                     ),
+                    subtitle: Text(
+                      '${AppLocalizations.of(context).stable}: $stableVersion · ${AppLocalizations.of(context).nightly}: $nightlyVersion',
+                    ),
+                    leading: const PhosphorIcon(PhosphorIconsLight.info),
                   ),
               ],
             );

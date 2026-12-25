@@ -1,0 +1,267 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<title>林伍德蝴蝶 · 方案 A 晨纸手账交互动效原型</title>
+<style>
+  :root {
+    --bg: #F5F1E9;
+    --bg-glow1: #FDECC8;
+    --bg-glow2: #E7F0E9;
+    --card: rgba(255,255,255,0.92);
+    --card-border: rgba(255,255,255,0.98);
+    --ink: #1F1B16;
+    --muted: #8A7E70;
+    --accent: #D97706;
+    --accent-soft: #FEF0D2;
+    --accent-text: #B45309;
+    --dock-bg: rgba(255,252,246,0.88);
+    --dur: 240ms;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  body.dark {
+    --bg: #161411;
+    --bg-glow1: #2F2313;
+    --bg-glow2: #1A2520;
+    --card: #201D18;
+    --card-border: rgba(255,244,224,0.09);
+    --ink: #F5F0E7;
+    --muted: #9E9282;
+    --accent: #F5B43B;
+    --accent-soft: rgba(245,180,59,0.18);
+    --accent-text: #F6BE4F;
+    --dock-bg: rgba(33,29,24,0.92);
+  }
+  body.reduced-motion, body.reduced-motion * {
+    --dur: 1ms !important;
+    transition-duration: 1ms !important;
+    animation-duration: 1ms !important;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Noto Sans SC', system-ui, sans-serif; }
+  body {
+    min-height: 100vh;
+    background: #E8E1D5;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    padding: 20px;
+    color: #1F1B16;
+  }
+  .controls {
+    display: flex; gap: 10px; flex-wrap: wrap; justify-content: center;
+  }
+  .ctrl-btn {
+    padding: 8px 14px; border-radius: 99px; border: 1px solid rgba(31,27,22,0.15);
+    background: #FFFDF9; color: #1F1B16; font-size: 13px; font-weight: 700; cursor: pointer;
+    transition: transform 140ms var(--ease), background var(--dur) var(--ease);
+  }
+  .ctrl-btn:active { transform: scale(0.95); }
+  .phone {
+    width: 360px; height: 792px; border-radius: 40px; overflow: hidden; position: relative;
+    background: radial-gradient(circle at 12% 6%, var(--bg-glow1) 0%, transparent 46%),
+                radial-gradient(circle at 92% 24%, var(--bg-glow2) 0%, transparent 42%), var(--bg);
+    box-shadow: 0 28px 64px rgba(31,23,12,0.25), 0 0 0 8px #231E18;
+    color: var(--ink);
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease);
+  }
+  .page {
+    position: absolute; inset: 0; padding: 40px 16px 110px; overflow-y: auto;
+    opacity: 0; transform: translateY(10px) scale(0.985); pointer-events: none;
+    transition: opacity var(--dur) var(--ease), transform var(--dur) var(--ease);
+  }
+  .page.active { opacity: 1; transform: translateY(0) scale(1); pointer-events: auto; }
+  .header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+  .brand { display: flex; align-items: center; gap: 10px; }
+  .badge {
+    width: 40px; height: 40px; border-radius: 13px;
+    background: linear-gradient(140deg, #F7C252, #C86407);
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 6px 14px rgba(217,119,6,0.28);
+  }
+  .icon-btn {
+    width: 36px; height: 36px; border-radius: 12px; border: 1px solid var(--card-border);
+    background: var(--card); color: var(--ink); cursor: pointer; font-size: 16px;
+    transition: transform 120ms var(--ease);
+  }
+  .icon-btn:active { transform: scale(0.92); }
+  .card {
+    background: var(--card); border: 1px solid var(--card-border); border-radius: 18px;
+    padding: 12px; box-shadow: 0 8px 20px rgba(105,78,34,0.08);
+    transition: transform 160ms var(--ease), box-shadow 160ms var(--ease);
+    cursor: pointer;
+  }
+  .card:active { transform: scale(0.97); }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+  .fab {
+    position: absolute; right: 16px; bottom: 92px; height: 44px; padding: 0 16px;
+    border: none; border-radius: 22px; cursor: pointer;
+    background: linear-gradient(135deg, #EA9824, #C86B0A); color: #FFF;
+    font-size: 12.5px; font-weight: 700; box-shadow: 0 10px 22px rgba(200,107,10,0.34);
+    transition: transform 150ms var(--ease), opacity var(--dur) var(--ease);
+    z-index: 5;
+  }
+  .fab:active { transform: scale(0.94); }
+  .fab.hidden { opacity: 0; transform: translateY(14px) scale(0.9); pointer-events: none; }
+  .dock {
+    position: absolute; left: 16px; right: 16px; bottom: 22px; height: 58px; border-radius: 22px;
+    background: var(--dock-bg); backdrop-filter: blur(20px); border: 1px solid var(--card-border);
+    box-shadow: 0 10px 28px rgba(80,60,28,0.14);
+    display: flex; align-items: center; justify-content: space-around; padding: 0 8px; z-index: 6;
+  }
+  .nav-btn {
+    border: none; background: transparent; color: var(--muted); cursor: pointer;
+    padding: 8px 16px; border-radius: 16px; font-size: 12px; font-weight: 700;
+    transition: background var(--dur) var(--ease), color var(--dur) var(--ease), transform 140ms var(--ease);
+  }
+  .nav-btn.active { background: var(--accent-soft); color: var(--accent-text); }
+  .nav-btn:active { transform: scale(0.94); }
+  .modal-backdrop {
+    position: absolute; inset: 0; background: rgba(24,20,15,0.46); z-index: 20;
+    display: flex; align-items: center; justify-content: center; padding: 20px;
+    opacity: 0; pointer-events: none; transition: opacity var(--dur) var(--ease);
+  }
+  .modal-backdrop.open { opacity: 1; pointer-events: auto; }
+  .modal {
+    width: 100%; background: var(--card); border: 1px solid var(--card-border);
+    border-radius: 24px; padding: 20px; box-shadow: 0 22px 48px rgba(0,0,0,0.28);
+    transform: scale(0.94) translateY(8px); transition: transform var(--dur) var(--ease);
+  }
+  .modal-backdrop.open .modal { transform: scale(1) translateY(0); }
+  .editor-overlay {
+    position: absolute; inset: 0; background: #F3EFE6; z-index: 15; padding: 44px 14px 20px;
+    transform: translateY(100%); transition: transform 280ms var(--ease); display: flex; flex-direction: column;
+  }
+  .editor-overlay.open { transform: translateY(0); }
+  .brush-slot {
+    width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid transparent;
+    background: #F4EFE5; cursor: pointer; display: inline-flex; align-items: center; justify-content: center;
+    transition: transform 120ms var(--ease), border-color 140ms var(--ease), background 140ms var(--ease);
+  }
+  .brush-slot.sel { background: #FEF0D2; border-color: #D97706; transform: scale(1.06); }
+</style>
+</head>
+<body>
+  <div class="controls">
+    <button class="ctrl-btn" onclick="document.body.classList.toggle('dark')">切换浅色 / 暖暗主题</button>
+    <button class="ctrl-btn" onclick="document.body.classList.toggle('reduced-motion')">切换减弱动态效果</button>
+    <button class="ctrl-btn" onclick="openModal()">预览备份弹窗</button>
+    <button class="ctrl-btn" onclick="toggleEditor(true)">打开画布编辑</button>
+  </div>
+  <div class="phone">
+    <!-- Home Page -->
+    <div id="page-home" class="page active">
+      <div class="header">
+        <div class="brand">
+          <div class="badge"><svg viewBox="0 0 108 108" width="32" height="32"><path d="M53.2 53.5 C49.6 44.2 40.6 35.8 33.4 39.2 C28.2 41.7 29.6 51.8 36.8 55.8 C41.6 58.5 48.2 57.6 53.2 55 Z" fill="#FFFDF8"/><path d="M54.8 53.5 C58.4 44.2 67.4 35.8 74.6 39.2 C79.8 41.7 78.4 51.8 71.2 55.8 C66.4 58.5 59.8 57.6 54.8 55 Z" fill="#FFFDF8"/><rect x="52.4" y="42.5" width="3.2" height="25" rx="1.6" fill="#FFFFFF"/></svg></div>
+          <div>
+            <div style="font-size:17px;font-weight:800;">林伍德蝴蝶</div>
+            <div style="font-size:10.5px;color:var(--muted);">2.6.5-haoke.2 · 本地无限画布</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <button class="icon-btn" title="本地备份" onclick="openModal()">📦</button>
+          <button class="icon-btn" title="更新说明" onclick="openModal()">✦</button>
+        </div>
+      </div>
+      <div style="font-size:14px;font-weight:800;margin-bottom:8px;">快速开始 <span style="font-size:10px;color:var(--accent-text);background:var(--accent-soft);padding:2px 8px;border-radius:99px;margin-left:4px;">模板新建</span></div>
+      <div style="display:flex;gap:10px;margin-bottom:16px;">
+        <div class="card" style="flex:1;padding:10px;" onclick="toggleEditor(true)"><div style="height:48px;border-radius:9px;background:#FFF;border:1px solid rgba(0,0,0,0.06);"></div><div style="font-size:12px;font-weight:700;margin-top:6px;">纯白画布</div></div>
+        <div class="card" style="flex:1;padding:10px;" onclick="toggleEditor(true)"><div style="height:48px;border-radius:9px;background:#FFFDF8;border:1px solid rgba(0,0,0,0.06);"></div><div style="font-size:12px;font-weight:700;margin-top:6px;">标准横线</div></div>
+        <div class="card" style="flex:1;padding:10px;" onclick="toggleEditor(true)"><div style="height:48px;border-radius:9px;background:#181D27;"></div><div style="font-size:12px;font-weight:700;margin-top:6px;">深色方格</div></div>
+      </div>
+      <div style="display:flex;justify-content:space-between;align-items:baseline;">
+        <span style="font-size:14px;font-weight:800;">最近笔记</span>
+        <span style="font-size:11.5px;font-weight:700;color:var(--accent-text);cursor:pointer;" onclick="switchTab('files')">全部文件 ›</span>
+      </div>
+      <div class="grid2">
+        <div class="card" onclick="toggleEditor(true)"><div style="height:78px;border-radius:10px;background:#FFFEFA;border:1px solid rgba(0,0,0,0.05);padding:8px;color:#1E3A8A;font-size:11px;font-weight:700;">∫ f(g(x)) dx</div><div style="font-size:12px;font-weight:700;margin-top:8px;">高等数学微积分复习笔记</div><div style="font-size:10px;color:var(--muted);margin-top:3px;">今天 20:18 · A4</div></div>
+        <div class="card" onclick="toggleEditor(true)"><div style="height:78px;border-radius:10px;background:#FAFBFD;border:1px solid rgba(0,0,0,0.05);padding:8px;color:#B45309;font-size:11px;font-weight:700;">分屏批注流程</div><div style="font-size:12px;font-weight:700;margin-top:8px;">产品架构与交互草图</div><div style="font-size:10px;color:var(--muted);margin-top:3px;">今天 16:40 · 无限画布</div></div>
+      </div>
+    </div>
+
+    <!-- Files Page -->
+    <div id="page-files" class="page">
+      <div style="font-size:19px;font-weight:800;margin-bottom:10px;">文件</div>
+      <div class="card" style="padding:10px 14px;margin-bottom:12px;color:var(--muted);font-size:12.5px;">🔍 搜索笔记本、文件夹或模板...</div>
+      <div class="grid2">
+        <div class="card"><div style="font-size:13px;font-weight:700;">📁 考研数学笔记</div><div style="font-size:10px;color:var(--muted);margin-top:4px;">8 份文档</div></div>
+        <div class="card"><div style="font-size:13px;font-weight:700;">📁 PDF 论文批注</div><div style="font-size:10px;color:var(--muted);margin-top:4px;">5 份文档</div></div>
+      </div>
+    </div>
+
+    <!-- Settings Page -->
+    <div id="page-settings" class="page">
+      <div style="font-size:19px;font-weight:800;margin-bottom:12px;">设置</div>
+      <div class="card" style="margin-bottom:10px;" onclick="openModal()">
+        <div style="font-size:13.5px;font-weight:700;">✦ 林伍德蝴蝶 浩科社区版</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px;">v2.6.5-haoke.2 · 点击检查浩科签名更新</div>
+      </div>
+      <div class="card" style="margin-bottom:10px;" onclick="document.body.classList.toggle('dark')">
+        <div style="font-size:13.5px;font-weight:700;">🎨 外观与主题切换</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px;">晨纸手账（浅色）/ 夜间暖曜石（深色）</div>
+      </div>
+      <div class="card" onclick="openModal()">
+        <div style="font-size:13.5px;font-weight:700;">💾 本地 ZIP 备份与恢复</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:3px;">一键离线全量导出与无损恢复</div>
+      </div>
+    </div>
+
+    <button id="fab" class="fab" onclick="toggleEditor(true)">＋ 新建画布</button>
+
+    <div class="dock">
+      <button id="nav-home" class="nav-btn active" onclick="switchTab('home')">首页</button>
+      <button id="nav-files" class="nav-btn" onclick="switchTab('files')">文件</button>
+      <button id="nav-settings" class="nav-btn" onclick="switchTab('settings')">设置</button>
+    </div>
+
+    <!-- Modal -->
+    <div id="modal-bg" class="modal-backdrop" onclick="if(event.target===this) closeModal()">
+      <div class="modal">
+        <div style="font-size:16px;font-weight:800;margin-bottom:6px;">本地备份与恢复</div>
+        <div style="font-size:12px;color:var(--muted);margin-bottom:14px;">98% 不透明暖纸容器，清晰无穿底重影</div>
+        <div style="display:flex;justify-content:flex-end;gap:8px;">
+          <button class="ctrl-btn" onclick="closeModal()">关闭</button>
+          <button class="ctrl-btn" style="background:linear-gradient(135deg,#EA9824,#C86B0A);color:#FFF;border:none;" onclick="closeModal()">确认</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Editor Overlay -->
+    <div id="editor" class="editor-overlay">
+      <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px;">
+        <button class="icon-btn" style="background:#FFFDF9;color:#1F1B16;" onclick="toggleEditor(false)">←</button>
+        <div style="flex:1;background:#FFFDF9;border-radius:14px;padding:8px 12px;font-size:13px;font-weight:700;color:#1F1B16;box-shadow:0 4px 12px rgba(80,60,28,0.1);">高等数学微积分复习笔记</div>
+      </div>
+      <div style="background:#FFFDF9;border-radius:14px;padding:6px 10px;display:flex;gap:8px;align-items:center;margin-bottom:12px;box-shadow:0 4px 12px rgba(80,60,28,0.08);">
+        <button class="brush-slot sel" onclick="selectBrush(this)"><span style="width:10px;height:10px;border-radius:50%;background:#1F1B16;"></span></button>
+        <button class="brush-slot" onclick="selectBrush(this)"><span style="width:11px;height:11px;border-radius:50%;background:#DC2626;"></span></button>
+        <button class="brush-slot" onclick="selectBrush(this)"><span style="width:12px;height:12px;border-radius:50%;background:#2563EB;"></span></button>
+        <button class="brush-slot" onclick="selectBrush(this)"><span style="width:14px;height:14px;border-radius:50%;background:#F59E0B;"></span></button>
+        <span style="font-size:11px;color:#8A7E70;margin-left:auto;">4 槽快速画笔</span>
+      </div>
+      <div style="flex:1;background:#FFFFFF;border-radius:12px;border:1px solid #E2DACB;padding:20px;color:#1E3A8A;font-size:15px;font-weight:700;">
+        A4 纸张引导画布区域<br/><span style="font-size:12px;color:#6E6356;font-weight:500;">点击左上角返回按钮可平滑回到首页</span>
+      </div>
+    </div>
+  </div>
+<script>
+  function switchTab(id) {
+    ['home','files','settings'].forEach(k => {
+      document.getElementById('page-' + k).classList.toggle('active', k === id);
+      document.getElementById('nav-' + k).classList.toggle('active', k === id);
+    });
+    document.getElementById('fab').classList.toggle('hidden', id !== 'home');
+  }
+  function openModal() { document.getElementById('modal-bg').classList.add('open'); }
+  function closeModal() { document.getElementById('modal-bg').classList.remove('open'); }
+  function toggleEditor(open) { document.getElementById('editor').classList.toggle('open', open); }
+  function selectBrush(btn) {
+    document.querySelectorAll('.brush-slot').forEach(b => b.classList.remove('sel'));
+    btn.classList.add('sel');
+  }
+</script>
+</body>
+</html>

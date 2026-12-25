@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "deliveryStage": "qa",
+  "deliveryStage": "formal",
   "sourceSkill": "apk-remote-popup",
   "editionType": "haoke_optimized",
   "targetPlatforms": ["android"],
@@ -11,14 +11,20 @@
   "upstreamRepo": "https://github.com/LinwoodDev/Butterfly",
   "upstreamTag": "v2.6.5",
   "upstreamCommit": "4b44e642b8562a57e750f140eaa684bce043f616",
+  "sourceRepository": "https://github.com/zh1414319052-lgtm/butterfly-haoke",
   "license": "AGPL-3.0-only",
   "brandingLicense": "CC-BY-SA-4.0",
-  "haokeVersion": "2.6.5-haoke.2-qa",
-  "versionCode": 215,
+  "haokeVersion": "2.6.5-haoke.2",
+  "versionCode": 216,
   "qaApplicationId": "dev.linwood.butterfly.nightly.qa",
   "formalApplicationId": "dev.linwood.butterfly.nightly",
+  "signingIdentity": "haoke-android-release (shared-release)",
+  "certificateSha256": "2634cbd6f8e2b791b666fef1cde457f95662387ea292320c69f9a56dfc33dc01",
   "deliveryRoot": "Z:/D/浩科软件优化/林伍德蝴蝶每日构建版_Linwood Butterfly Nightly",
   "publicationDeferredByUser": true,
-  "clientUpdaterBuiltIn": false,
-  "clientUpdaterNotes": "QA stage only; formal signed Haoke client updater onboarding is deferred until an explicit formal release instruction."
+  "clientUpdaterBuiltIn": true,
+  "clientUpdaterProtocol": "haoke-android-v1",
+  "clientUpdaterFeedUrl": "https://haoke.org/api/client-updates/v1/dev.linwood.butterfly.nightly/stable",
+  "clientUpdaterKeyId": "haoke-updates-000ef7a45a5a58d5",
+  "uiDesignScheme": "Scheme A — 晨纸手账 · 暖光磨砂 / Warm Paper Atelier"
 }

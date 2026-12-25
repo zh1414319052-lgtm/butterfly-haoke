@@ -69,21 +69,28 @@ android {
         versionName = flutter.versionName
     }
 
+    val envStoreFile = System.getenv("HAOKE_RELEASE_STORE_FILE")?.takeIf { it.isNotBlank() }
+    val envKeyAlias = System.getenv("HAOKE_RELEASE_KEY_ALIAS")?.takeIf { it.isNotBlank() }
+    val envStorePassword = System.getenv("HAOKE_RELEASE_STORE_PASSWORD")?.takeIf { it.isNotBlank() }
+    val envKeyPassword = System.getenv("HAOKE_RELEASE_KEY_PASSWORD")?.takeIf { it.isNotBlank() }
+    val hasEnvSigning =
+        envStoreFile != null && envKeyAlias != null && envStorePassword != null && envKeyPassword != null
+
     signingConfigs {
         create("release") {
-            keyAlias = keystoreProperties["keyAlias"] as String?
-            keyPassword = keystoreProperties["keyPassword"] as String?
-            storeFile = keystoreProperties["storeFile"]?.let { file(it) }
-            storePassword = keystoreProperties["storePassword"] as String?
+            keyAlias = envKeyAlias ?: keystoreProperties["keyAlias"] as String?
+            keyPassword = envKeyPassword ?: keystoreProperties["keyPassword"] as String?
+            storeFile = (envStoreFile ?: keystoreProperties["storeFile"] as String?)?.let { file(it) }
+            storePassword = envStorePassword ?: keystoreProperties["storePassword"] as String?
         }
     }
 
     buildTypes {
         release {
-            // Use your release keystore if available, fall back to debug key
+            // Use formal release keystore from process environment or key.properties if available
             signingConfig = if (System.getenv("GENERATE_LEAP_UNSIGNED_BUILD") == "1") {
                 null
-            } else if (keystorePropertiesFile.exists()) {
+            } else if (hasEnvSigning || keystorePropertiesFile.exists()) {
                 signingConfigs.getByName("release")
             } else {
                 signingConfigs.getByName("debug")

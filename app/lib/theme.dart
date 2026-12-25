@@ -2,30 +2,34 @@ import 'package:flex_color_scheme/flex_color_scheme.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'cubits/settings.dart';
-import 'main.dart';
+import 'theme/haoke_atelier_theme.dart';
 
-const kClassicFirstColor = Color(0xFFc4840d);
-const kClassicSecondColor = Color(0xFF7b8f96);
-const kClassicThemePrimary = isNightly
-    ? kClassicSecondColor
-    : kClassicFirstColor;
-const kClassicThemeSecondary = isNightly
-    ? kClassicFirstColor
-    : kClassicSecondColor;
+const kWarmPaperDesignName = 'Warm Paper';
+const kClassicFirstColor = Color(0xFFD97706);
+const kClassicSecondColor = Color(0xFF2F7A52);
+const kClassicThemePrimary = kClassicFirstColor;
+const kClassicThemeSecondary = kClassicSecondColor;
 const kClassicTheme = FlexSchemeColor(
   primary: kClassicThemePrimary,
   secondary: kClassicThemeSecondary,
 );
 const kClassicThemeData = FlexSchemeData(
-  name: '',
-  description: '',
+  name: kWarmPaperDesignName,
+  description: 'Warm Paper Atelier',
   light: kClassicTheme,
   dark: kClassicTheme,
 );
 
-const EdgeInsets settingsCardMargin = .all(8);
-const EdgeInsets settingsCardPadding = .all(16);
-const EdgeInsets settingsCardTitlePadding = .only(left: 12, top: 8, right: 12);
+const EdgeInsets settingsCardMargin = EdgeInsets.symmetric(
+  horizontal: 14,
+  vertical: 6,
+);
+const EdgeInsets settingsCardPadding = EdgeInsets.all(14);
+const EdgeInsets settingsCardTitlePadding = EdgeInsets.only(
+  left: 16,
+  top: 10,
+  right: 16,
+);
 
 ThemeData getThemeData(
   String name,
@@ -35,20 +39,33 @@ ThemeData getThemeData(
   bool highContrast = false,
   AppFont appFont = AppFont.comfortaa,
 ]) {
+  final isAtelier =
+      name.isEmpty || name == kWarmPaperDesignName || name == 'Classic';
   final color = getFlexThemeColor(name, dark);
-  final override = overridden != null && name.isEmpty;
   final fontFamily = appFont.family;
   final fontFamilyFallback = [
     'Noto Sans Arabic',
     if (appFont != AppFont.roboto) AppFont.roboto.family,
   ];
   ThemeData theme;
-  if (dark) {
-    theme = FlexThemeData.dark(
-      colors: override ? null : color,
-      colorScheme: override ? overridden : null,
+  if (isAtelier) {
+    final scheme = buildHaokeAtelierColorScheme(
+      dark: dark,
+      highContrast: highContrast,
+    );
+    theme = ThemeData(
       useMaterial3: true,
-      appBarElevation: 2,
+      brightness: dark ? Brightness.dark : Brightness.light,
+      colorScheme: scheme,
+      fontFamily: fontFamily,
+      fontFamilyFallback: fontFamilyFallback,
+      visualDensity: density,
+    );
+  } else if (dark) {
+    theme = FlexThemeData.dark(
+      colors: color,
+      useMaterial3: true,
+      appBarElevation: 0,
       fontFamily: fontFamily,
       visualDensity: density,
       darkIsTrueBlack: highContrast,
@@ -56,21 +73,23 @@ ThemeData getThemeData(
     );
   } else {
     theme = FlexThemeData.light(
-      colors: override ? null : color,
-      colorScheme: override ? overridden : null,
+      colors: color,
       useMaterial3: true,
-      appBarElevation: 0.5,
+      appBarElevation: 0,
       fontFamily: fontFamily,
       visualDensity: density,
       lightIsWhite: highContrast,
       fontFamilyFallback: fontFamilyFallback,
     );
   }
+  theme = applyHaokeAtelierOverrides(
+    theme,
+    dark: dark,
+    highContrast: highContrast,
+    applyAtelierScheme: isAtelier,
+  );
   return theme.copyWith(
     tabBarTheme: const TabBarThemeData(tabAlignment: TabAlignment.center),
-    dropdownMenuTheme: DropdownMenuThemeData(
-      inputDecorationTheme: defaultDropdownInputDecorationTheme(),
-    ),
     // Let mouse drags grab the thumb at the edge of a desktop viewport.
     scrollbarTheme: switch (theme.platform) {
       TargetPlatform.linux || TargetPlatform.macOS || TargetPlatform.windows =>
@@ -98,5 +117,5 @@ FlexSchemeColor getFlexThemeColor(String name, bool dark) {
 }
 
 List<String> getThemes() {
-  return ['Classic', ...FlexColor.schemesList.map((e) => e.name)];
+  return [kWarmPaperDesignName, 'Classic', ...FlexColor.schemesList.map((e) => e.name)];
 }

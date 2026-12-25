@@ -12,6 +12,7 @@ import 'package:butterfly/services/document_state.dart';
 import 'package:butterfly/views/files/entity.dart';
 import 'package:butterfly/views/files/grid.dart';
 import 'package:butterfly/views/files/recent.dart';
+import 'package:butterfly/theme/haoke_atelier_theme.dart';
 import 'package:butterfly/widgets/connection_button.dart';
 import 'package:butterfly_api/butterfly_api.dart';
 import 'package:material_ui/material_ui.dart';
@@ -499,10 +500,18 @@ class FilesViewState extends State<FilesView> {
                 children: [
                   Expanded(
                     child: SearchBar(
+                      constraints: const BoxConstraints(
+                        minHeight: 44,
+                        maxHeight: 46,
+                      ),
+                      padding: const WidgetStatePropertyAll(
+                        EdgeInsets.symmetric(horizontal: 14),
+                      ),
                       onChanged: (value) => setState(() => _search = value),
                       hintText: AppLocalizations.of(context).search,
                       leading: const PhosphorIcon(
                         PhosphorIconsLight.magnifyingGlass,
+                        size: 18,
                       ),
                     ),
                   ),
@@ -571,22 +580,50 @@ class FilesViewState extends State<FilesView> {
               final listing = _buildFileListing(
                 state.gridView && !widget.collapsed,
               );
-              const bottomSpacing = SizedBox(height: 32);
+              final bottomSafeInset = MediaQuery.paddingOf(context).bottom;
+              final bottomSpacing = SizedBox(
+                height: widget.isPage ? bottomSafeInset + 116 : 32,
+              );
               if (widget.isPage) {
+                final palette = HaokeAtelierPalette.of(context);
                 return Scaffold(
-                  appBar: WindowTitleBar<SettingsCubit, ButterflySettings>(
-                    title: Text(AppLocalizations.of(context).files),
-                    actions: actionsChildren,
-                  ),
-                  body: Padding(
-                    padding: .symmetric(horizontal: 8),
-                    child: CustomScrollView(
-                      slivers: [
-                        SliverToBoxAdapter(child: header),
-                        listing,
-                        const SliverToBoxAdapter(child: bottomSpacing),
-                      ],
-                    ),
+                  backgroundColor: Colors.transparent,
+                  body: Column(
+                    children: [
+                      SafeArea(
+                        bottom: false,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(16, 10, 12, 2),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  AppLocalizations.of(context).files,
+                                  style: TextStyle(
+                                    fontSize: 20,
+                                    fontWeight: FontWeight.w700,
+                                    color: palette.ink,
+                                  ),
+                                ),
+                              ),
+                              ...actionsChildren,
+                            ],
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: Padding(
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          child: CustomScrollView(
+                            slivers: [
+                              SliverToBoxAdapter(child: header),
+                              listing,
+                              SliverToBoxAdapter(child: bottomSpacing),
+                            ],
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 );
               }
@@ -626,8 +663,60 @@ class FilesViewState extends State<FilesView> {
             .where((asset) => asset.fileName.toLowerCase().contains(search))
             .toList();
         if (assets == null || assets.isEmpty) {
+          final palette = HaokeAtelierPalette.of(context);
           return box(
-            Center(child: Text(AppLocalizations.of(context).noElements)),
+            Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  color: palette.cardSurface,
+                  borderRadius: const BorderRadius.all(Radius.circular(18)),
+                  border: Border.all(color: palette.cardRim),
+                  boxShadow: [
+                    BoxShadow(
+                      color: palette.cardShadow,
+                      blurRadius: 16,
+                      offset: const Offset(0, 6),
+                    ),
+                  ],
+                ),
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 20,
+                    vertical: 28,
+                  ),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 44,
+                        height: 44,
+                        decoration: BoxDecoration(
+                          color: palette.accentSoft,
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(14),
+                          ),
+                        ),
+                        child: Icon(
+                          PhosphorIconsFill.folderOpen,
+                          size: 22,
+                          color: palette.accentText,
+                        ),
+                      ),
+                      const SizedBox(height: 10),
+                      Text(
+                        AppLocalizations.of(context).noElements,
+                        style: TextStyle(
+                          fontSize: 13.5,
+                          fontWeight: FontWeight.w700,
+                          color: palette.inkSecondary,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
           );
         }
         final metadata = <NoteFile, FileMetadata?>{};
@@ -935,13 +1024,57 @@ class FilesViewState extends State<FilesView> {
                           ),
                         ),
                     ],
-                    builder: (context, controller, child) =>
-                        FloatingActionButton.small(
-                          heroTag: null,
-                          onPressed: controller.toggle,
-                          tooltip: LeapLocalizations.of(context).create,
-                          child: const PhosphorIcon(PhosphorIconsLight.plus),
+                    builder: (context, controller, child) => Tooltip(
+                      message: LeapLocalizations.of(context).create,
+                      child: DecoratedBox(
+                        decoration: BoxDecoration(
+                          gradient: HaokeAtelierPalette.of(
+                            context,
+                          ).primaryGradient,
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(12),
+                          ),
+                          boxShadow: [
+                            BoxShadow(
+                              color: HaokeAtelierPalette.of(
+                                context,
+                              ).accentDeep.withValues(alpha: 0.25),
+                              blurRadius: 10,
+                              offset: const Offset(0, 4),
+                            ),
+                          ],
                         ),
+                        child: Material(
+                          color: Colors.transparent,
+                          borderRadius: const BorderRadius.all(
+                            Radius.circular(12),
+                          ),
+                          child: InkWell(
+                            borderRadius: const BorderRadius.all(
+                              Radius.circular(12),
+                            ),
+                            onTap: controller.toggle,
+                            child: SizedBox(
+                              width: 40,
+                              height: 40,
+                              child: Center(
+                                child: PhosphorIcon(
+                                  PhosphorIconsBold.plus,
+                                  size: 18,
+                                  color:
+                                      HaokeAtelierPalette.of(
+                                            context,
+                                          ).brightness ==
+                                          Brightness.dark
+                                      ? const Color(0xFF1F160A)
+                                      : Colors.white,
+                                ),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ),
+                    ),
                   ),
                   DragTarget<String>(
                     builder: (context, candidateData, rejectedData) =>

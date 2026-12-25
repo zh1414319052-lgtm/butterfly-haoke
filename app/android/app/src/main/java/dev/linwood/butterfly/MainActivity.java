@@ -161,6 +161,13 @@ public class MainActivity extends FlutterActivity {
                         case "getVoicePlaybackState":
                             handleGetVoicePlaybackState(result);
                             break;
+                        case "getHaokeUpdateIdentity":
+                            try {
+                                result.success(HaokeUpdateNativeBridge.readIdentity(this));
+                            } catch (Exception e) {
+                                result.error("UPDATE_IDENTITY_ERROR", e.getMessage(), null);
+                            }
+                            break;
                         default:
                             result.notImplemented();
                             break;

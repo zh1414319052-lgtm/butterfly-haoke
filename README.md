@@ -1,8 +1,33 @@
 <div align="center">
 
+<img src="app/images/nightly.png" width="140px" />
+
+# 林伍德蝴蝶每日构建版 · 浩科社区优化版 / Linwood Butterfly Nightly (Haoke Edition)
+
+> 基于开源项目 [LinwoodDev/Butterfly](https://github.com/LinwoodDev/Butterfly)（`v2.6.5`，AGPL-3.0）二次优化的安卓本地无限画布笔记与绘图应用 · 非上游官方发布
+
+- **公开下载入口 / Official Download Page**: https://www.haoke.org/software/7a318e019c7da837
+- **当前正式版本 / Formal Release**: `v2.6.5-haoke.2` (`versionCode = 216`, Package: `dev.linwood.butterfly.nightly`)
+- **许可证 / License**: `AGPL-3.0-only`（代码）；`CC-BY-SA-4.0`（上游品牌与文档）
+- **正式安装包校验 / Release APK Verification**:
+  - 架构 / ABIs: `arm64-v8a`, `armeabi-v7a`, `x86_64` (Android 7.0+ / API 24+, targetSdk 36)
+  - 大小 / Size: `142,718,023` bytes (~136.1 MB)
+  - APK SHA-256: `4a12ed56d646420476eb48496cc23c1a0f451b770e69240bf4d464e61b2847ef`
+  - 签名证书 / Signing Cert SHA-256: `2634cbd6f8e2b791b666fef1cde457f95662387ea292320c69f9a56dfc33dc01`
+
+### 本版核心改动 / Highlights in `v2.6.5-haoke.2`
+
+1. **「晨纸手账 · 暖光磨砂 / Warm Paper Atelier」全界面与自适应图标重塑**：浅色晨纸与深色暖曜石双主题、零 M3 薰衣草紫残影的 98% 不透明暖纸弹窗与菜单、首页快速开始/最近笔记双列卡片、悬浮毛玻璃底栏、双分组暖纸设置页与同风格自适应桌面图标（含单色主题图标与防白屏冷启动页）。
+2. **中英文双语与系统首选语言严格路由**：完整汉化 1060+ 词条，系统第一语言为中文任意变体时显示简体中文，其余语言显示英文。
+3. **11 项离线核心增强功能**：4 槽快速画笔预设与一键线宽、封闭图形填充色、A4/B5/16:9 标准纸张页框与按页框分页 PDF 导出、离线本地 ZIP 全量备份与安全还原、快捷 LaTeX 公式面板与离线算式求值（`=`）、离线语音批注与画布锚点、分屏对照视图与截屏插图、选区透明/带背景 PNG 复制与分享、多选对齐分布与等宽等高、边缘防误触与隐藏 UI 沉浸隐藏状态栏、页面排序与快速跳页。
+4. **内置浩科 Ed25519 签名更新通知（Android v1）**：支持首页静默检查与设置页手动检查，严格校验 Ed25519 签名、产品/包名/通道/证书一致性与防回滚，仅通过系统浏览器打开已校验版本页，无后台常驻服务与静默下载。
+5. **自动化与真机验证**：`flutter analyze` 0 问题；9/9 单元测试通过；Redmi K30 Pro（Android 12, 60Hz）冷启动 `470ms`，SurfaceFlinger 实测 125 帧 `0 (0.0%)` 掉帧（P50 `16.72ms` / P95 `16.81ms` / P99 `16.85ms`），无崩溃与 ANR。
+
+---
+
 <img src="https://raw.githubusercontent.com/LinwoodDev/butterfly/develop/app/images/logo.png" width="350px" />
 
-# Butterfly
+# Butterfly (Upstream Project)
 
 > 🎨 Take notes, draw freely, and organize ideas across an endless workspace 🎨
 
